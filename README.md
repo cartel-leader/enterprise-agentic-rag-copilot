@@ -1,4 +1,4 @@
-# Enterprise IT Support Agentic RAG Copilot
+# Enterprise IT Support Agentic RAG Copilot 
 
 An end-to-end **Self-Corrective Agentic RAG** system built for enterprise IT support. Powered by **LangGraph**, **Groq**, **Pinecone**, **HuggingFace Embeddings**, **Tavily**, and **FastAPI**, the copilot intelligently routes incoming queries, retrieves internal IT documentation, grades evidence quality, falls back to live web search with automated query rewriting when internal docs fall short, and logs every execution trace in SQLite.
 
@@ -167,6 +167,7 @@ Once running, access the app at `http://localhost:8080`.
 | `GET` | `/api/health` | Health check returning service status | None |
 | `POST` | `/api/chat` | Runs the LangGraph RAG workflow for a user question | None |
 | `POST` | `/api/ingest` | Uploads, chunks, and indexes a document into Pinecone | `X-Admin-Key` Header |
+
 
 ### Example `/api/chat` Request
 ```bash
