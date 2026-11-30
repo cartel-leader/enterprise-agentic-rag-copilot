@@ -1,0 +1,165 @@
+# Enterprise IT Support Agentic RAG Copilot
+
+An end-to-end **Self-Corrective Agentic RAG** system built for enterprise IT support. Powered by **LangGraph**, **Groq**, **Pinecone**, **Tavily**, and **FastAPI**, the copilot intelligently routes incoming queries, retrieves internal IT documentation, grades evidence quality, falls back to live web search with automated query rewriting when internal docs fall short, and logs every execution trace in SQLite.
+
+---
+
+## Key Features
+
+- **Intent-Based Query Routing:** Classifies incoming messages into `kb` (IT policies, VPN, MFA, software access, troubleshooting) or `direct` (greetings/casual chat) using structured JSON outputs.
+- **Self-Corrective Retrieval & Grading:** Retrieves top chunks from Pinecone and evaluates evidence sufficiency (`good` vs. `weak`) before generating an answer to prevent hallucinations.
+- **Automated Web Search Fallback & Retry Loop:** When private KB evidence is weak, the agent falls back to Tavily web search, grades web results, and dynamically rewrites the query (up to `max_retries`) if needed.
+- **Grounded Citations & Execution Trace:** Returns deduplicated document/web citations alongside a step-by-step agent decision trace (`Router → RETRIEVE_KB → GRADE_KB → ...`).
+- **Admin-Protected Document Ingestion:** Supports uploading and indexing new IT support documents via `/api/ingest` secured with an `X-Admin-Key` header.
+- **SQLite Audit Trail:** Automatically persists every query, chosen source, and agent trace to a local SQLite database for observability and compliance.
+
+---
+
+## Agentic Workflow Architecture
+
+```text
+                         ┌─────────┐
+                         │  START  │
+                         └────┬────┘
+                              ▼
+                     ┌─────────────────┐
+                     │ route_question  │
+                     └────┬───────┬────┘
+               (direct)   │       │   (kb)
+             ┌────────────┘       └────────────┐
+             ▼                                 ▼
+      ┌──────────────┐                  ┌─────────────┐
+      │direct_answer │                  │ retrieve_kb │
+      └──────┬───────┘                  └──────┬──────┘
+             │                                 ▼
+             │                          ┌─────────────┐
+             │                          │  grade_kb   │
+             │                          └──┬───────┬──┘
+             │                    (good)   │       │   (weak)
+             │               ┌─────────────┘       └─────────────┐
+             │               ▼                                   ▼
+             │      ┌──────────────────┐                  ┌────────────┐
+             │      │ generate_from_kb │                  │ search_web │
+             │      └────────┬─────────┘                  └──────┬─────┘
+             │               │                                   ▼
+             │               │                            ┌────────────┐
+             │               │                    ┌──────►│ grade_web  │
+             │               │                    │       └──┬──┬───┬──┘
+             │               │                    │          │  │   │
+             │               │     (retry < max)  │   (good) │  │   │ (max retries)
+             │               │     ┌──────────────┘          │  │   └───────────┐
+             │               │     │                         ▼  │               ▼
+             │               │ ┌───┴───────────┐   ┌───────────┴───────┐ ┌──────────────┐
+             │               │ │ rewrite_query │   │ generate_from_web │ │ insufficient │
+             │               │ └───────────────┘   └─────────┬─────────┘ └──────┬───────┘
+             │               │                               │                  │
+             └───────────────┴───────────────────────────────┴──────────────────┘
+                                             │
+                                             ▼
+                                        ┌─────────┐
+                                        │   END   │
+                                        └─────────┘
+```
+
+---
+
+## Tech Stack
+
+| Layer                   | Technology                                       |
+| :---------------------- | :----------------------------------------------- |
+| **Agent Orchestration** | LangGraph (`StateGraph`), LangChain              |
+| **LLM Inference**       | Groq (`langchain-groq`)                          |
+| **Vector Database**     | Pinecone                                         |
+| **Web Search Fallback** | Tavily (`langchain-tavily`)                      |
+| **Backend API**         | FastAPI, Pydantic (`pydantic-settings`), Uvicorn |
+| **Audit Storage**       | SQLite                                           |
+
+---
+
+## Project Structure
+
+```text
+my_first_rag/
+├── app/
+│   ├── api/
+│   │   └── routes.py          # FastAPI endpoints (/health, /chat, /ingest)
+│   ├── core/
+│   │   └── config.py          # Environment settings via pydantic-settings
+│   ├── rag/
+│   │   ├── state.py           # TypedDict AgentState & Pydantic output schemas
+│   │   ├── vectorstore.py     # Pinecone retriever & document indexing
+│   │   └── workflow.py        # LangGraph nodes, conditional edges, and graph compiler
+│   ├── services/
+│   │   ├── audit.py           # SQLite audit logging
+│   │   └── ingestion.py       # Document loading and recursive text chunking
+│   └── main.py                # FastAPI app initialization & static/template mounting
+├── data/
+│   └── sample_kb/             # Enterprise IT policy markdown/text files
+├── static/                    # Frontend CSS/JS assets
+├── templates/                 # Frontend HTML UI
+├── .env.example               # Template for required environment variables
+├── requirements.txt           # Python dependencies
+└── run.py                     # Uvicorn server entrypoint
+```
+
+---
+
+## Setup & Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone [https://github.com/cartel-leader/my_first_rag.git](https://github.com/cartel-leader/my_first_rag.git)
+cd my_first_rag
+```
+
+### 2. Create a Virtual Environment & Install Dependencies
+
+```bash
+conda create -n ml_env python=3.10 -y
+conda activate ml_env
+pip install -r requirements.txt
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file in the root directory and add your API keys:
+
+```env
+APP_NAME="Enterprise IT Support Agentic RAG Copilot"
+GROQ_API_KEY="your_groq_api_key"
+GROQ_MODEL="llama-3.3-70b-versatile"
+PINECONE_API_KEY="your_pinecone_api_key"
+PINECONE_INDEX_NAME="fde-it-support-rag"
+TAVILY_API_KEY="your_tavily_api_key"
+ADMIN_API_KEY="your_secret_admin_key"
+MAX_RETRIES=2
+SQLITE_PATH="data/audit.db"
+UPLOAD_DIR="data/uploads"
+```
+
+### 4. Run the Application
+
+```bash
+python run.py
+```
+
+Open `http://localhost:8000` in your browser to interact with the copilot UI.
+
+---
+
+## API Reference
+
+| Method | Endpoint      | Description                                           | Auth                 |
+| :----- | :------------ | :---------------------------------------------------- | :------------------- |
+| `GET`  | `/api/health` | Health check returning service status                 | None                 |
+| `POST` | `/api/chat`   | Runs the LangGraph RAG workflow for a user question   | None                 |
+| `POST` | `/api/ingest` | Uploads, chunks, and indexes a document into Pinecone | `X-Admin-Key` Header |
+
+### Example `/api/chat` Request
+
+```bash
+curl -X POST http://localhost:8000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"question": "How do I reset my VPN MFA token?"}'
+```
