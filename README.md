@@ -144,7 +144,7 @@ UPLOAD_DIR="data/uploads"
 python run.py
 ```
 
-Open `http://localhost:8000` in your browser to interact with the copilot UI.
+Open `http://localhost:8080` in your browser to interact with the copilot UI.
 
 ---
 
