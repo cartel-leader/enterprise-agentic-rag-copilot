@@ -16,6 +16,5 @@ uvicorn[standard]
 jinja2
 python-multipart
 pydantic-settings
-openai
 pypdf
 python-docx
