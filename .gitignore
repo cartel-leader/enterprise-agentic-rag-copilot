@@ -1,7 +1,33 @@
-cat << 'EOF' >> .gitignore
+# Secrets & local config
 .env
-.vscode/
+.env.*
+!.env.example
+
+# Python & environments
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local runtime data & eval caches
+data/*.db
+data/*.db-*
+uploads/*
+!uploads/.gitkeep
+.cache/
+evals/cache/
+evals/results/
+
+# OS & editor artifacts
 .DS_Store
-EOF
+.vscode/
+.idea/
+data/qdrant/
+.huggingface/

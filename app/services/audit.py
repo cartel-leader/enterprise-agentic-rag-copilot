@@ -1,9 +1,11 @@
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from app.core.config import get_settings
 
 settings = get_settings()
+
 
 def init_db() -> None:
     con = sqlite3.connect(settings.audit_db_path)
@@ -19,11 +21,12 @@ def init_db() -> None:
     con.commit()
     con.close()
 
+
 def write_audit(question: str, source_used: str, trace: list[str]) -> None:
     con = sqlite3.connect(settings.audit_db_path)
     con.execute(
         "INSERT INTO query_audit(created_at, question, source_used, trace_json) VALUES (?, ?, ?, ?)",
-        (datetime.now(timezone.utc).isoformat(), question, source_used, json.dumps(trace)),
+        (datetime.now(UTC).isoformat(), question, source_used, json.dumps(trace)),
     )
     con.commit()
     con.close()

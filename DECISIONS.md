@@ -1,0 +1,31 @@
+# Engineering decisions
+
+## 001 — Use Python 3.11
+
+The Docker image used 3.11 while the setup guide suggested 3.10. Keeping one minor version makes dependency problems easier to reproduce. The project accepts patch updates within 3.11. Before moving to another minor version, check that PyTorch wheels are available and run the smoke suite in a clean environment.
+
+## 002 — Resolve dependencies once
+
+A fresh install could previously change the text splitter or its dependencies without a change to the application. That complicates comparisons between retrieval experiments.
+
+Keep direct dependencies in `pyproject.toml` and commit `uv.lock`. Docker and pip users still need the requirements files, so regenerate both exports when the lock changes. The extra files are a maintenance cost. Verify them with a clean pip install whenever dependencies change.
+
+The lock covers Python packages. A reproducible retrieval experiment will also need the embedding model revision, document versions and splitter settings.
+
+## 003 — Start with offline checks
+
+A run of the ingestion script can modify a remote index. For quick feedback, test the local steps directly. Load a document, split it, then check that every chunk matches the source at its recorded offset. This catches broken provenance without a database or a model call.
+
+Use Ruff for formatting and linting. Defer strict type checking until the graph has defined contracts for citations and provider responses. The smoke suite checks which labels the router and grader accept. Whether a model chooses the right label needs a separate evaluation.
+
+## 004 — Keep retrieval local by default
+
+A contributor should be able to test a VPN lookup without a cloud account. Embedded Qdrant stores vectors and source metadata on disk. It takes an exclusive lock on the directory, so stop the app before running a separate import. Revisit server mode if we need multiple workers. The Pinecone adapter stays available for existing managed deployments with verified model tags.
+
+## 005 — Check the embedding space on open
+
+Two models can both return 384 numbers and disagree about which documents are closest. Pin the MiniLM revision, measure the output length once on startup of the store and check model identity, revision, size and distance against the collection. This also rejects older indexes with no model record. A new collection and a fresh import cost more time than guessing the provenance of old vectors.
+
+## 006 — Provision separately
+
+The old query path could delete a whole Pinecone index after a dimension change. Only the provisioning command can request creation. A missing collection during retrieval raises an error. No code path needs permission to delete an index. Keep the previous collection available until retrieval checks pass on its replacement.

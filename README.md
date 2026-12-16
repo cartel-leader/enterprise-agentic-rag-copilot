@@ -1,177 +1,116 @@
-# Enterprise IT Support Agentic RAG Copilot 
+# Enterprise IT Support Agentic RAG Copilot
 
-An end-to-end **Self-Corrective Agentic RAG** system built for enterprise IT support. Powered by **LangGraph**, **Groq**, **Pinecone**, **HuggingFace Embeddings**, **Tavily**, and **FastAPI**, the copilot intelligently routes incoming queries, retrieves internal IT documentation, grades evidence quality, falls back to live web search with automated query rewriting when internal docs fall short, and logs every execution trace in SQLite.
+A FastAPI app that answers IT support questions using a fictional company handbook and service desk runbook. Try asking where to install the VPN client or when a ticket qualifies as P1.
 
----
+LangGraph routes greetings directly to Groq. For support questions, the app searches an embedded Qdrant collection using local MiniLM embeddings. A model grades the retrieved text before deciding whether to use it or search the web through Tavily.
 
-## Key Features
-
-- **Intent-Based Query Routing:** Classifies incoming messages into `kb` (IT policies, VPN, MFA, software access, troubleshooting) or `direct` (greetings/casual chat) using structured JSON outputs.
-- **Self-Corrective Retrieval & Grading:** Retrieves top chunks from Pinecone (`all-MiniLM-L6-v2` embeddings) and evaluates evidence sufficiency (`good` vs. `weak`) before generating an answer to prevent hallucinations.
-- **Automated Web Search Fallback & Retry Loop:** When private KB evidence is weak, the agent falls back to Tavily web search, grades web results, and dynamically rewrites the query (up to `max_retries`) if needed.
-- **Grounded Citations & Execution Trace:** Returns deduplicated document/web citations alongside a step-by-step agent decision trace (`Router → RETRIEVE_KB → GRADE_KB → ...`).
-- **Admin-Protected Document Ingestion:** Supports uploading and indexing new IT support documents (`.pdf`, `.txt`, `.md`, `.docx`) via `/api/ingest` secured with an `X-Admin-Key` header.
-- **SQLite Audit Trail:** Automatically persists every query, chosen source, and agent trace to a local SQLite database for observability and compliance.
-
----
-
-## Agentic Workflow Architecture
-
-```text
-                         ┌─────────┐
-                         │  START  │
-                         └────┬────┘
-                              ▼
-                     ┌─────────────────┐
-                     │ route_question  │
-                     └────┬───────┬────┘
-               (direct)   │       │   (kb)
-             ┌────────────┘       └────────────┐
-             ▼                                 ▼
-      ┌──────────────┐                  ┌─────────────┐
-      │direct_answer │                  │ retrieve_kb │
-      └──────┬───────┘                  └──────┬──────┘
-             │                                 ▼
-             │                          ┌─────────────┐
-             │                          │  grade_kb   │
-             │                          └──┬───────┬──┘
-             │                    (good)   │       │   (weak)
-             │               ┌─────────────┘       └─────────────┐
-             │               ▼                                   ▼
-             │      ┌──────────────────┐                  ┌────────────┐
-             │      │ generate_from_kb │                  │ search_web │
-             │      └────────┬─────────┘                  └──────┬─────┘
-             │               │                                   ▼
-             │               │                            ┌────────────┐
-             │               │                    ┌──────►│ grade_web  │
-             │               │                    │       └──┬──┬───┬──┘
-             │               │                    │          │  │   │
-             │               │     (retry < max)  │   (good) │  │   │ (max retries)
-             │               │     ┌──────────────┘          │  │   └───────────┐
-             │               │     │                         ▼  │               ▼
-             │               │ ┌───┴───────────┐   ┌───────────┴───────┐ ┌──────────────┐
-             │               │ │ rewrite_query │   │ generate_from_web │ │ insufficient │
-             │               │ └───────────────┘   └─────────┬─────────┘ └──────┬───────┘
-             │               │                               │                  │
-             └───────────────┴───────────────────────────────┴──────────────────┘
-                                             │
-                                             ▼
-                                        ┌─────────┐
-                                        │   END   │
-                                        └─────────┘
+```mermaid
+flowchart TD
+    Q[Question] --> R{Route}
+    R -->|Greeting| D[Direct answer]
+    R -->|IT support| K[Retrieve private documents]
+    K --> G{Enough evidence?}
+    G -->|Yes| A[KB answer]
+    G -->|No| W[Search the web]
+    W --> H{Enough evidence?}
+    H -->|Yes| B[Web answer]
+    H -->|No| T{Retries left?}
+    T -->|Yes| X[Rewrite original question]
+    X --> K
+    T -->|No| I[Abstain]
 ```
 
----
+## Run the tests locally
 
-## Tech Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| **Agent Orchestration** | LangGraph (`StateGraph`), LangChain |
-| **LLM Inference** | Groq (`langchain-groq`) |
-| **Embeddings** | HuggingFace (`sentence-transformers/all-MiniLM-L6-v2`) |
-| **Vector Database** | Pinecone (`langchain-pinecone`) |
-| **Web Search Fallback** | Tavily (`langchain-tavily`) |
-| **Backend API** | FastAPI, Pydantic (`pydantic-settings`), Uvicorn |
-| **Audit Storage** | SQLite |
-| **Containerization** | Docker |
-
----
-
-## Project Structure
-
-```text
-enterprise-agentic-rag-copilot/
-├── app/
-│   ├── api/
-│   │   └── routes.py          # FastAPI endpoints (/health, /chat, /ingest)
-│   ├── core/
-│   │   ├── config.py          # Environment settings via pydantic-settings
-│   │   └── logging.py         # Application logging setup
-│   ├── rag/
-│   │   ├── state.py           # TypedDict AgentState & Pydantic output schemas
-│   │   ├── vectorstore.py     # Pinecone index auto-setup, retriever & indexing
-│   │   └── workflow.py        # LangGraph nodes, conditional edges & graph compiler
-│   ├── services/
-│   │   ├── audit.py           # SQLite audit logging
-│   │   └── ingestion.py       # Document loading & recursive text chunking
-│   └── main.py                # FastAPI app initialization & static/template mounting
-├── data/
-│   └── sample_kb/             # Enterprise IT policy & runbook markdown files
-├── static/                    # Frontend CSS/JS assets
-├── templates/                 # Frontend HTML UI
-├── Dockerfile                 # Production container image definition
-├── ingest_sample_kb.py        # Script to index sample IT docs into Pinecone
-├── requirements.txt           # Python dependencies
-└── run.py                     # Uvicorn server entrypoint
-```
-
----
-
-## Setup & Installation
-
-### 1. Clone the Repository
-```bash
-git clone [https://github.com/cartel-leader/enterprise-agentic-rag-copilot.git](https://github.com/cartel-leader/enterprise-agentic-rag-copilot.git)
-cd enterprise-agentic-rag-copilot
-```
-
-### 2. Create a Virtual Environment & Install Dependencies
-```bash
-conda create -n ml_env python=3.10 -y
-conda activate ml_env
-pip install -r requirements.txt
-```
-
-### 3. Configure Environment Variables
-Create a `.env` file in the root directory and add your API keys:
-```env
-APP_NAME="Enterprise IT Support Agentic RAG Copilot"
-GROQ_API_KEY="your_groq_api_key"
-GROQ_MODEL="openai/gpt-oss-20b"
-PINECONE_API_KEY="your_pinecone_api_key"
-PINECONE_INDEX_NAME="fde-it-support-rag"
-PINECONE_NAMESPACE="company-it-kb"
-EMBEDDING_MODEL="sentence-transformers/all-MiniLM-L6-v2"
-TAVILY_API_KEY="your_tavily_api_key"
-ADMIN_API_KEY="your_secret_admin_key"
-TOP_K=4
-MAX_RETRIES=1
-AUDIT_DB_PATH="data/audit.db"
-UPLOAD_DIR="uploads"
-```
-
-### 4. Index Sample Knowledge Base & Run the Server
-```bash
-python ingest_sample_kb.py
-python run.py
-```
-Open `http://127.0.0.1:8080` in your browser to interact with the copilot UI.
-
----
-
-## Running with Docker
+From the repository root, use Python 3.11 and [uv](https://docs.astral.sh/uv/). The first install downloads packages, including PyTorch. The smoke tests run offline without a model download, database, API keys or paid services.
 
 ```bash
-docker build -t enterprise-agentic-rag-copilot .
-docker run -p 8080:8080 --env-file .env enterprise-agentic-rag-copilot
+uv sync --locked
+uv run --locked pytest -q
+uv run --locked ruff check .
+uv run --locked ruff format --check .
 ```
-Once running, access the app at `http://localhost:8080`.
 
----
+By default uv manages `.venv`. To keep an existing environment untouched, set `UV_PROJECT_ENVIRONMENT` to a separate directory before running these commands.
 
-## API Reference
+Alternatively, with pip in a clean Python 3.11 environment:
 
-| Method | Endpoint | Description | Auth |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Health check returning service status | None |
-| `POST` | `/api/chat` | Runs the LangGraph RAG workflow for a user question | None |
-| `POST` | `/api/ingest` | Uploads, chunks, and indexes a document into Pinecone | `X-Admin-Key` Header |
-
-
-### Example `/api/chat` Request
 ```bash
-curl -X POST [http://127.0.0.1:8080/api/chat](http://127.0.0.1:8080/api/chat) \
+python -m pip install -r requirements-dev.txt
+python -m pip check
+python -m pytest -q
+```
+
+The default suite tests storage with deterministic vectors in temporary directories. Pinecone calls are mocked. Once the pinned MiniLM snapshot is cached, include the real CPU retrieval check with:
+
+```bash
+HF_HUB_OFFLINE=1 TEST_MINILM=1 uv run --locked pytest -q
+```
+
+## Try retrieval without a provider account
+
+Use the repository root. Stop the app before opening its local database from another process. The dry run prints the target without touching storage. Provisioning downloads the pinned model if needed and creates an empty collection or validates the existing one.
+
+```bash
+export VECTOR_BACKEND=qdrant
+uv run --locked python -m scripts.provision_index --dry-run
+uv run --locked python -m scripts.provision_index
+# Import once. Repeating this step can duplicate chunks.
+uv run --locked python ingest_sample_kb.py
+uv run --locked python -c 'from app.rag.vectorstore import get_retriever; print(get_retriever().invoke("How do I connect to the VPN?")[0])'
+```
+
+The default collection is `company_it_kb_v1` under `data/qdrant`. Each query embeds the question and returns up to `TOP_K` chunks ranked by cosine similarity. This example stops before the LLM.
+
+The app checks for 384 dimensions, cosine distance, MiniLM model identity and the pinned revision when opening the store. Missing metadata or a mismatch stops the operation. Choose a fresh collection name and re-embed the original documents. Restart the process after changing settings.
+
+### Optional Pinecone backend
+
+`VECTOR_BACKEND=pinecone` requires a key and a compatible index. Model and revision tags apply to the entire index across namespaces. Legacy untagged indexes are rejected and left untouched. Remote creation additionally requires the CLI flag `--allow-remote` and may incur charges. Stay with Qdrant for free local use. `INDEX_TIMEOUT_SECONDS` sets the Pinecone readiness budget.
+
+## Live demo
+
+Use fictional documents only. Groq receives questions and context. Weak retrieval can send a question to Tavily. SQLite stores the question and execution steps locally. Keep the server on localhost. The query endpoint has no authentication and the configured upload limit is currently unenforced.
+
+The live demo needs provider accounts. Check free quotas and disable billing before use. Skip this section if free access is unavailable.
+
+1. Copy `.env.example` to `.env` only if you do not already have one. Replace the API key placeholders, set a unique admin key for uploads and keep the Qdrant backend.
+2. Follow the local provisioning and import steps above if you have not already done so.
+3. Start the development server with `uv run --locked python run.py` and open <http://127.0.0.1:8080>.
+
+| Endpoint | Behavior |
+| --- | --- |
+| `GET /api/health` | Reports that the process is running. Provider connectivity is unchecked. |
+| `POST /api/chat` | Returns the answer, source, execution steps, citations and final query. |
+| `POST /api/ingest` | Accepts PDF, TXT, Markdown or DOCX uploads with an `X-Admin-Key` header. |
+
+```bash
+curl -X POST http://127.0.0.1:8080/api/chat \
   -H "Content-Type: application/json" \
-  -d '{"question": "How do I connect to the company VPN?"}'
+  -d '{"question":"How do I connect to the company VPN?"}'
 ```
+
+The UI shows execution steps after the request finishes. Citations list candidate sources. Individual claims are not checked against those sources.
+
+### Docker
+
+The same live-demo limitations apply. Use unquoted values in the Docker env file. The example mounts a previously provisioned local database. Stop the host app first.
+
+```bash
+docker build -t it-support-rag .
+docker run --rm -p 127.0.0.1:8080:8080 --env-file .env \
+  -e VECTOR_BACKEND=qdrant -e QDRANT_PATH=/app/data/qdrant \
+  -v "$PWD/data/qdrant:/app/data/qdrant" it-support-rag
+```
+
+## Updating dependencies
+
+Edit `pyproject.toml`, then regenerate the lock and both pip exports together. Docker installs the runtime export.
+
+```bash
+uv lock
+uv export --locked --no-dev --no-emit-project --output-file requirements.txt
+uv export --locked --group dev --no-emit-project --output-file requirements-dev.txt
+```
+
+See [DECISIONS.md](DECISIONS.md) for the reasoning behind the development setup.
