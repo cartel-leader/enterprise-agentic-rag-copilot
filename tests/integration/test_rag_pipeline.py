@@ -13,7 +13,13 @@ from app.services import audit
 
 
 def test_upload_to_answer_and_audit(tmp_path, local_settings, embeddings, monkeypatch):
+    from fakes.observability import Recorder
+
     from app.api import routes
+    from app.core import observability
+
+    recorder = Recorder()
+    monkeypatch.setattr(observability, "get_client", lambda: recorder)
 
     local_settings.admin_api_key = "fixture-key"
     local_settings.top_k = 1
@@ -61,6 +67,12 @@ def test_upload_to_answer_and_audit(tmp_path, local_settings, embeddings, monkey
         assert "VPN: Open NovaSecure." in prompt
         assert "Passwords expire." not in prompt
     with closing(sqlite3.connect(local_settings.audit_db_path)) as db:
-        (row,) = db.execute("SELECT question,source_used,trace_json FROM query_audit").fetchall()
+        (row,) = db.execute(
+            "SELECT question,source_used,trace_json,trace_id FROM query_audit"
+        ).fetchall()
     assert row[:2] == (question, answer["source_used"])
     assert json.loads(row[2]) == answer["trace"]
+    (root,) = recorder.children
+    assert row[3] == answer["trace_id"] == root.fields["trace_context"]["trace_id"]
+    assert len(row[3]) == 32
+    assert recorder.flushed

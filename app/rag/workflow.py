@@ -1,10 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from threading import BoundedSemaphore
 from time import monotonic
+from uuid import uuid4
 
 from langchain_tavily import TavilySearch
 from langgraph.graph import END, START, StateGraph
 
+from app.core import observability
 from app.core.config import get_settings
 from app.core.exceptions import ProviderError, ProviderTimeout
 from app.rag import prompts
@@ -26,7 +29,7 @@ def bounded(deadline, fn, *args):
     if not _slots.acquire(blocking=False):
         raise ProviderError("All inference workers are busy")
     try:
-        future = _workers.submit(fn, *args)
+        future = _workers.submit(copy_context().run, fn, *args)
     except Exception:
         _slots.release()
         raise
@@ -55,6 +58,18 @@ def insufficient(state: AgentState):
         citations=[],
         evidence=[],
     )
+
+
+def traced_node(name, fn):
+    kind = "retriever" if name in ("retrieve_kb", "search_web") else "span"
+
+    def run(state: AgentState):
+        with observability.observation(name, kind) as fields:
+            result = fn(state)
+            observability.record_node(fields, name, result)
+            return result
+
+    return run
 
 
 def build_graph(
@@ -204,7 +219,7 @@ def build_graph(
         "generate_from_web": generate,
         "insufficient": insufficient,
     }.items():
-        graph.add_node(name, fn)
+        graph.add_node(name, traced_node(name, fn))
     graph.add_edge(START, "route_question")
     graph.add_conditional_edges(
         "route_question", lambda s: s["route"], {"direct": "direct_answer", "kb": "retrieve_kb"}
@@ -231,4 +246,10 @@ agent_graph = build_graph()
 
 
 def ask(question: str):
-    return agent_graph.invoke({"question": question.strip()})
+    trace_id = uuid4().hex
+    with observability.observation(
+        "rag.query", "chain", client=observability.get_client(), trace_id=trace_id
+    ) as fields:
+        result = agent_graph.invoke({"question": question.strip(), "trace_id": trace_id})
+        observability.record_node(fields, "rag.query", result)
+        return result

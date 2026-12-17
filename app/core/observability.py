@@ -62,7 +62,9 @@ def flush():
 
 
 @contextmanager
-def observation(name: str, kind: str = "span", *, client=None, trace_id=None) -> Iterator[dict]:
+def observation(
+    name: str, kind: str = "span", *, client=None, trace_id=None
+) -> Iterator[dict | None]:
     """Start a root or a child. Keep telemetry errors separate from application errors."""
     parent = client if trace_id else _parent.get()
     span = None
@@ -73,6 +75,12 @@ def observation(name: str, kind: str = "span", *, client=None, trace_id=None) ->
         except Exception:
             log.warning("Could not start observation")
     token = _parent.set(span)
+    if span is None:
+        try:
+            yield None
+        finally:
+            _parent.reset(token)
+        return
     started = perf_counter()
     attributes: dict[str, Any] = {"metadata": {"outcome": "ok"}}
     try:
@@ -84,16 +92,24 @@ def observation(name: str, kind: str = "span", *, client=None, trace_id=None) ->
         raise
     finally:
         _parent.reset(token)
-        if span is not None:
-            attributes["metadata"]["latency_ms"] = round((perf_counter() - started) * 1000, 2)
-            try:
-                span.update(**attributes)
-            except Exception:
-                log.warning("Could not update observation")
-            try:
-                span.end()
-            except Exception:
-                log.warning("Could not end observation")
+        attributes["metadata"]["latency_ms"] = round((perf_counter() - started) * 1000, 2)
+        try:
+            span.update(**attributes)
+        except Exception:
+            log.warning("Could not update observation")
+        try:
+            span.end()
+        except Exception:
+            log.warning("Could not end observation")
+
+
+def record_node(fields, name, result):
+    if fields is None:
+        return
+    try:
+        fields["metadata"].update(node_metadata(name, result))
+    except Exception:
+        log.warning("Could not record node metadata")
 
 
 def node_metadata(name, result):
@@ -119,6 +135,8 @@ def node_metadata(name, result):
 
 
 def record_generation(attributes, call, attempt):
+    if attributes is None:
+        return
     attributes["metadata"].update(
         provider=call["provider"], attempt=attempt, outcome=call["outcome"]
     )

@@ -65,3 +65,11 @@ Ollama accepts a schema and Groq uses JSON mode. Validate both with the same Pyd
 **Why test concurrent requests?** A VPN answer could cite an MFA document if two requests shared state. The test pauses both requests inside retrieval so they overlap every time.
 
 **What does the 80% check measure?** It counts executed lines and branches in the application. We check answer quality separately. Local model tests are optional so a fresh checkout can run the offline suite without model weights.
+
+## 013 — Trace the execution path without exporting document text
+
+The graph state contains private questions, evidence and generated text. Create explicit Langfuse observations for executed nodes and individual inference attempts. Allow only selected metadata through the adapter. Web search uses URLs as evidence IDs, so fingerprint IDs before export. This preserves comparisons across retries but makes it harder to diagnose an incorrect answer from the dashboard alone. Fingerprints are linkable and do not guarantee anonymity.
+
+Generate the trace ID locally so callers can match a successful response to SQLite even when export is disabled. Copy the request context into each worker and reset it when the observation ends. A worker can finish after the caller times out. Its generation still belongs to the original request.
+
+Keep export off by default and isolate the SDK from other OpenTelemetry instrumentation. A tracing failure can lose diagnostic information but should never trigger a model retry or replace a query error. Check the exported span hierarchy and privacy boundary in memory to keep tests independent of hosted services.

@@ -13,6 +13,7 @@ from pydantic import BaseModel, SecretStr, ValidationError
 
 from app.core.config import Settings
 from app.core.exceptions import InvalidModelOutput, ProviderError, ProviderTimeout
+from app.core.observability import observation, record_generation
 from app.rag.state import ModelCall
 
 
@@ -93,44 +94,46 @@ class Inference:
         if schema:
             prompt += f"\nReturn only valid JSON matching this schema: {dumps(schema.model_json_schema())}"
         for attempt in range(self.retries + 1):
-            started = perf_counter()
-            reply = None
-            outcome = "ok"
-            retryable = True
-            try:
-                reply = self.provider.complete(prompt, schema)
-                if not isinstance(reply.text, str) or not reply.text.strip():
-                    raise InvalidModelOutput("Expected a nonempty model response")
-                value = schema.model_validate_json(reply.text) if schema else reply.text.strip()
-            except (InvalidModelOutput, ValidationError):
-                outcome = "invalid_output"
-                error = InvalidModelOutput(f"{node}: invalid model output")
-                prompt += (
-                    "\nThe previous response was invalid. Follow the requested format exactly."
-                )
-            except (httpx.TimeoutException, groq.APITimeoutError):
-                outcome = "timeout"
-                error = ProviderTimeout(f"{node}: model request timed out")
-            except (httpx.HTTPStatusError, groq.APIStatusError) as exc:
-                status = exc.response.status_code
-                outcome = f"http_{status}"
-                error = ProviderError(f"{node}: provider returned HTTP {status}")
-                retryable = status in (408, 429) or status >= 500
-            except (httpx.RequestError, groq.APIConnectionError):
-                outcome = "unavailable"
-                error = ProviderError(f"{node}: model service unavailable")
-            finally:
-                calls.append(
-                    ModelCall(
-                        node=node,
-                        provider=self.name,
-                        model=self.model,
-                        input_tokens=reply.input_tokens if reply else None,
-                        output_tokens=reply.output_tokens if reply else None,
-                        latency_ms=round((perf_counter() - started) * 1000, 2),
-                        outcome=outcome,
+            with observation(node, "generation") as fields:
+                started = perf_counter()
+                reply = None
+                outcome = "ok"
+                retryable = True
+                try:
+                    reply = self.provider.complete(prompt, schema)
+                    if not isinstance(reply.text, str) or not reply.text.strip():
+                        raise InvalidModelOutput("Expected a nonempty model response")
+                    value = schema.model_validate_json(reply.text) if schema else reply.text.strip()
+                except (InvalidModelOutput, ValidationError):
+                    outcome = "invalid_output"
+                    error = InvalidModelOutput(f"{node}: invalid model output")
+                    prompt += (
+                        "\nThe previous response was invalid. Follow the requested format exactly."
                     )
-                )
+                except (httpx.TimeoutException, groq.APITimeoutError):
+                    outcome = "timeout"
+                    error = ProviderTimeout(f"{node}: model request timed out")
+                except (httpx.HTTPStatusError, groq.APIStatusError) as exc:
+                    status = exc.response.status_code
+                    outcome = f"http_{status}"
+                    error = ProviderError(f"{node}: provider returned HTTP {status}")
+                    retryable = status in (408, 429) or status >= 500
+                except (httpx.RequestError, groq.APIConnectionError):
+                    outcome = "unavailable"
+                    error = ProviderError(f"{node}: model service unavailable")
+                finally:
+                    calls.append(
+                        ModelCall(
+                            node=node,
+                            provider=self.name,
+                            model=self.model,
+                            input_tokens=reply.input_tokens if reply else None,
+                            output_tokens=reply.output_tokens if reply else None,
+                            latency_ms=round((perf_counter() - started) * 1000, 2),
+                            outcome=outcome,
+                        )
+                    )
+                    record_generation(fields, calls[-1], attempt + 1)
             if outcome == "ok":
                 return value, calls
             if not retryable or attempt == self.retries:

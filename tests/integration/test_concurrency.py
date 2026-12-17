@@ -1,9 +1,11 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
 from threading import Barrier, Event
 from time import monotonic
 
 import pytest
+from fakes.observability import Recorder
 from fakes.retrieval import hit
 
 from app.core.exceptions import ProviderError
@@ -12,7 +14,7 @@ from app.rag.providers import Inference, Reply
 from app.rag.state import EvidenceGrade, RouteDecision
 
 
-def test_concurrent_graph_requests_keep_their_own_evidence(offline_settings):
+def test_concurrent_graph_requests_keep_their_own_evidence(offline_settings, monkeypatch):
     rendezvous = Barrier(2, timeout=5)
 
     def retrieve(query):
@@ -31,9 +33,18 @@ def test_concurrent_graph_requests_keep_their_own_evidence(offline_settings):
     graph = workflow.build_graph(
         Inference(offline_settings, TopicModel()), settings=offline_settings, retriever=retrieve
     )
+    client = Recorder()
+    monkeypatch.setattr(workflow, "agent_graph", graph)
+    monkeypatch.setattr(workflow.observability, "get_client", lambda: client)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(graph.invoke, [{"question": "vpn"}, {"question": "mfa"}]))
+        results = list(pool.map(workflow.ask, ["vpn", "mfa"]))
+    traces = {r.fields["trace_context"]["trace_id"]: r for r in client.children}
+    assert len(traces) == 2
     for topic, result in zip(["vpn", "mfa"], results, strict=True):
+        root = traces[result["trace_id"]]
+        assert [len(node.children) for node in root.children] == [1, 0, 1, 1]
+        (hit_data,) = root.children[1].fields["metadata"]["hits"]
+        assert hit_data["id"] == sha256(f"{topic}-1".encode()).hexdigest()
         assert result["answer"] == topic
         assert [c["document_id"] for c in result["citations"]] == [topic]
         assert result["attempted"] == [topic]

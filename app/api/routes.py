@@ -36,11 +36,14 @@ def health():
 def chat(payload: ChatRequest):
     try:
         result = ask(payload.question)
-        write_audit(payload.question, result["source_used"], result.get("trace", []))
+        write_audit(
+            payload.question, result["source_used"], result.get("trace", []), result["trace_id"]
+        )
 
         return {
             "answer": result["answer"],
             "source_used": result["source_used"],
+            "trace_id": result["trace_id"],
             "trace": result.get("trace", []),
             "citations": result.get("citations", []),
             "rewritten_query": result.get("current_query", payload.question),

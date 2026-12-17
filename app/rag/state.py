@@ -44,6 +44,7 @@ class AgentState(TypedDict, total=False):
     answer: str
     source_used: Literal["private_kb", "web_search", "direct", "insufficient_evidence"]
     retry_count: int
+    trace_id: str
     trace: list[str]
     citations: list[dict]
     model_calls: list[ModelCall]

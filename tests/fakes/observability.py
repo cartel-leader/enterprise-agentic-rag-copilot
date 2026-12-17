@@ -16,3 +16,6 @@ class Recorder:
 
     def end(self):
         self.ended = True
+
+    def flush(self):
+        self.flushed = True

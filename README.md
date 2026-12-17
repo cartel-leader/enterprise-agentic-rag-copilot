@@ -118,6 +118,22 @@ curl -X POST http://127.0.0.1:8080/api/chat \
 
 The UI shows execution steps after the request finishes. Each citation links a model-selected label to a passage supplied to the model. A valid label does not establish that every claim is supported.
 
+### Optional Langfuse tracing
+
+Each successful `POST /api/chat` returns a random 32-character `trace_id`. Use it to find the matching row in SQLite's `query_audit` table. On startup the app adds a nullable column to older tables and preserves existing records. IDs are generated locally even when tracing is disabled.
+
+Leave `LANGFUSE_ENABLED=false` for local use. No account or telemetry connection is needed. To try the [free Hobby plan](https://langfuse.com/pricing) with fictional data, set these variables in the server environment before starting the app. Keep keys out of source control.
+
+- Set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` from your Langfuse project.
+- Set `LANGFUSE_BASE_URL` to `https://cloud.langfuse.com` (EU) or `https://us.cloud.langfuse.com` (US).
+- Set `LANGFUSE_ENABLED=true` and restart. Send the example chat request above and find its ID in Langfuse after the SDK exports the batch. Each request can consume multiple [usage units](https://langfuse.com/docs/administration/billable-units).
+
+Open `rag.query` to see the executed nodes. Retrieval spans show ranks, methods, available similarity scores and SHA-256 fingerprints of evidence IDs. Generation observations show the configured model, provider, attempt number, latency, outcome and available token counts. A retry creates another generation. A rewrite can cause another retrieval. Missing token counts remain unknown.
+
+The app excludes questions, prompts, answers, document text, filenames, raw URLs and exception messages from tracing. Fingerprints can link repeated hits across queries. The separate local audit database still stores questions. Protect it accordingly.
+
+Missing keys or unsupported endpoints disable export. Delivery is best effort. The SDK batches exports and the server flushes at shutdown. A trace ID does not guarantee delivery. Tests use fake clients and the real SDK with an in-memory exporter, without cloud credentials.
+
 ### Docker
 
 This container runs the API. Local inference requires Ollama on the same loopback interface. The container cannot reach a host Ollama server through its own localhost. Use the native setup above for local chat. Use unquoted values in the Docker env file. The example mounts the project data directory. Keep the same absolute path inside the container because the manifest uses it to identify the store. Stop the host app first.

@@ -18,15 +18,20 @@ def init_db() -> None:
             trace_json TEXT NOT NULL
         )"""
     )
+    columns = {row[1] for row in con.execute("PRAGMA table_info(query_audit)")}
+    if "trace_id" not in columns:
+        con.execute("ALTER TABLE query_audit ADD COLUMN trace_id TEXT")
     con.commit()
     con.close()
 
 
-def write_audit(question: str, source_used: str, trace: list[str]) -> None:
+def write_audit(
+    question: str, source_used: str, trace: list[str], trace_id: str | None = None
+) -> None:
     con = sqlite3.connect(settings.audit_db_path)
     con.execute(
-        "INSERT INTO query_audit(created_at, question, source_used, trace_json) VALUES (?, ?, ?, ?)",
-        (datetime.now(UTC).isoformat(), question, source_used, json.dumps(trace)),
+        "INSERT INTO query_audit(created_at, question, source_used, trace_json, trace_id) VALUES (?, ?, ?, ?, ?)",
+        (datetime.now(UTC).isoformat(), question, source_used, json.dumps(trace), trace_id),
     )
     con.commit()
     con.close()
