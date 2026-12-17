@@ -17,3 +17,7 @@ class EmbeddingCompatibilityError(VectorStoreError):
 
 class VectorStoreTimeoutError(VectorStoreError):
     """The index did not become ready in time."""
+
+
+class IngestionError(ValueError):
+    """The document could not be parsed or traced back to its source."""

@@ -28,6 +28,9 @@ class Settings(BaseSettings):
         "1110a243fdf4706b3f48f1d95db1a4f5529b4d41", pattern=r"^[0-9a-f]{40}$"
     )
     groq_model: str = "llama-3.3-70b-versatile"
+    chunk_size: int = Field(900, gt=0)
+    chunk_overlap: int = Field(120, ge=0)
+    chunk_strategy: Literal["recursive", "section"] = "recursive"
     top_k: int = Field(4, ge=1, le=50)
     max_retries: int = Field(1, ge=0, le=3)
     admin_api_key: str = ""
@@ -50,6 +53,12 @@ class Settings(BaseSettings):
         }:
             return ""
         return value
+
+    @model_validator(mode="after")
+    def validate_chunking(self):
+        if self.chunk_overlap >= self.chunk_size:
+            raise ConfigurationError("CHUNK_OVERLAP must be smaller than CHUNK_SIZE")
+        return self
 
     @model_validator(mode="after")
     def validate_backend(self):
