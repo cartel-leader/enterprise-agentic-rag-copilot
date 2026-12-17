@@ -42,7 +42,7 @@ class Ollama:
         if schema:
             body["format"] = schema.model_json_schema()
         response = httpx.post(
-            "http://127.0.0.1:11434/api/chat",
+            f"{self.settings.ollama_base_url}/api/chat",
             json=body,
             timeout=self.settings.llm_timeout_seconds,
             trust_env=False,

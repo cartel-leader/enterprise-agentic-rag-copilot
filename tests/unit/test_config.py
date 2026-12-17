@@ -13,6 +13,8 @@ pytestmark = pytest.mark.usefixtures("block_network", "offline_settings")
     "field,value",
     [
         ("vector_backend", "invalid"),
+        ("ollama_base_url", "https://untrusted.example"),
+        ("ollama_base_url", "http://host.docker.internal:11434@other.example"),
         ("top_k", -1),
         ("top_k", 51),
         ("max_retries", 4),

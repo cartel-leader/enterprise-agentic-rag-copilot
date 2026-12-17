@@ -20,7 +20,7 @@ def check_dependencies(settings: Settings) -> bool:
     check_database()
     if settings.llm_provider == "ollama":
         response = httpx.post(
-            "http://127.0.0.1:11434/api/show",
+            f"{settings.ollama_base_url}/api/show",
             json={"model": settings.ollama_model},
             timeout=2,
             trust_env=False,

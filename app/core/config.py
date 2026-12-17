@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     langfuse_secret_key: SecretStr = SecretStr("")
     langfuse_base_url: str = "https://cloud.langfuse.com"
     llm_provider: Literal["ollama", "groq"] = "ollama"
+    ollama_base_url: Literal["http://127.0.0.1:11434", "http://host.docker.internal:11434"] = (
+        "http://127.0.0.1:11434"
+    )
     ollama_model: str = Field("llama3.2:3b", min_length=1)
     llm_timeout_seconds: int = Field(60, ge=1, le=300)
     llm_retries: int = Field(1, ge=0, le=2)

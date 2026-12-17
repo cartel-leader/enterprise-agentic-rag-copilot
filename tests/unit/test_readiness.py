@@ -81,3 +81,22 @@ def test_slow_probe_does_not_queue_more_work(monkeypatch):
     finally:
         release.set()
         probe.close()
+
+
+@pytest.mark.parametrize("base", ["http://127.0.0.1:11434", "http://host.docker.internal:11434"])
+def test_readiness_and_chat_share_ollama_address(dependencies, base):
+    from app.rag.providers import Ollama
+
+    _, post, _ = dependencies
+    config = Settings(query_api_key="test", ollama_base_url=base)
+    post.return_value.json.return_value = {
+        "details": {"family": "llama"},
+        "message": {"content": "ok"},
+    }
+    assert readiness.check_dependencies(config)
+    assert Ollama(config).complete("hello", None).text == "ok"
+    assert [call.args[0] for call in post.call_args_list] == [
+        base + "/api/show",
+        base + "/api/chat",
+    ]
+    assert all(call.kwargs["trust_env"] is False for call in post.call_args_list)
