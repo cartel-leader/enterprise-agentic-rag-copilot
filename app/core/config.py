@@ -14,6 +14,10 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     app_name: str = "Enterprise IT Support Agentic RAG Copilot"
     app_env: str = "development"
+    llm_provider: Literal["ollama", "groq"] = "ollama"
+    ollama_model: str = Field("llama3.2:3b", min_length=1)
+    llm_timeout_seconds: int = Field(60, ge=1, le=300)
+    llm_retries: int = Field(1, ge=0, le=2)
     groq_api_key: str = ""
     tavily_api_key: str = ""
     vector_backend: Literal["qdrant", "pinecone"] = "qdrant"
@@ -63,6 +67,12 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_backend(self):
+        if self.llm_provider == "groq" and not self.groq_api_key:
+            raise ConfigurationError("GROQ_API_KEY is required when using Groq")
+        if self.llm_provider == "ollama" and self.ollama_model.lower().endswith(
+            ("-cloud", ":cloud")
+        ):
+            raise ConfigurationError("Choose a local Ollama model")
         if self.vector_backend == "pinecone" and not self.pinecone_api_key:
             raise ConfigurationError("PINECONE_API_KEY is required for the Pinecone backend")
         return self

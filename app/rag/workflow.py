@@ -1,33 +1,17 @@
-import logging
-from typing import Literal, cast
+from functools import partial
+from typing import Literal
 
-from langchain_groq import ChatGroq
 from langchain_tavily import TavilySearch
 from langgraph.graph import END, START, StateGraph
-from pydantic import SecretStr
 
 from app.core.config import get_settings
+from app.rag import prompts
+from app.rag.providers import Inference
 from app.rag.state import AgentState, EvidenceGrade, RouteDecision
 from app.rag.vectorstore import get_retriever
 
-logger = logging.getLogger(__name__)
 settings = get_settings()
-
-_llm = None
 _web_search = None
-
-
-def llm() -> ChatGroq:
-    global _llm
-    if _llm is None:
-        if not settings.groq_api_key:
-            raise RuntimeError("GROQ_API_KEY is missing")
-        _llm = ChatGroq(
-            model=settings.groq_model,
-            temperature=0,
-            api_key=SecretStr(settings.groq_api_key),
-        )
-    return _llm
 
 
 def web_search_tool():
@@ -49,20 +33,12 @@ def add_trace(state: AgentState, message: str):
     return [*state.get("trace", []), message]
 
 
-def route_question(state: AgentState):
-    router = llm().with_structured_output(RouteDecision, method="json_mode")
-    decision = cast(
-        RouteDecision,
-        router.invoke(f"""
-    You route messages for an enterprise IT support assistant. 
-    Use kb for questions about company IT policies, VPN, password reset, MFA, laptop setup, 
-    software access, security, email devices, troubleshooting, or technology support. 
-    Use direct only for greetings, thanks, or casual chat that needs no company knowledge. 
-    Question: {state["question"]}
-    Return valid JSON like {{"route":"kb"}}.
-    """),
+def route_question(state: AgentState, *, llm: Inference):
+    decision, calls = llm.invoke(
+        "route_question", prompts.ROUTE.format(question=state["question"]), RouteDecision
     )
     return {
+        "model_calls": [*state.get("model_calls", []), *calls],
         "source_used": decision.route,
         "trace": add_trace(state, f"Router-> {decision.route.upper()}"),
     }
@@ -80,23 +56,17 @@ def retrieve_kb(state: AgentState):
     }
 
 
-def grade_kb(state: AgentState):
-    grader = llm().with_structured_output(EvidenceGrade, method="json_mode")
+def grade_kb(state: AgentState, *, llm: Inference):
     context = "\n\n".join(
         f"Source: {d.metadata.get('source', 'unknown')}\n{d.page_content}" for d in state["kb_docs"]
     )
-    grade = cast(
+    grade, calls = llm.invoke(
+        "grade_kb",
+        prompts.GRADE_KB.format(question=state["question"], context=context),
         EvidenceGrade,
-        grader.invoke(f"""
-You grade evidence for an enterprise IT support assistant. 
-Question : {state["question"]}
-Private company KB evidence :\n{context}
-Return good only if the evidence is sufficient to answer confidently and specifially. 
-Otherwise return weak. 
-JSON: {{"grade":"good"}}
-    """),
     )
     return {
+        "model_calls": [*state.get("model_calls", []), *calls],
         "kb_grade": grade.grade,
         "trace": add_trace(state, f"KB evidence grade -> {grade.grade.upper()}"),
     }
@@ -130,18 +100,14 @@ def search_web(state: AgentState):
     }
 
 
-def grade_web(state: AgentState):
-    grader = llm().with_structured_output(EvidenceGrade, method="json_mode")
-    grade = cast(
+def grade_web(state: AgentState, *, llm: Inference):
+    grade, calls = llm.invoke(
+        "grade_web",
+        prompts.GRADE_WEB.format(question=state["question"], context=state["web_results"]),
         EvidenceGrade,
-        grader.invoke(f"""
-Question: {state["question"]}
-Web evidence:\n{state["web_results"]}
-Return good if the evidence is sufficient and directly relevant; otherwise weak.
-Return valid JSON like {{"grade":"good"}}.
-"""),
     )
     return {
+        "model_calls": [*state.get("model_calls", []), *calls],
         "web_grade": grade.grade,
         "trace": add_trace(state, f"Web evidence grade → {grade.grade.upper()}"),
     }
@@ -155,37 +121,25 @@ def after_web(state: AgentState) -> Literal["generate_from_web", "rewrite_query"
     return "insufficient"
 
 
-def rewrite_query(state: AgentState):
-    rewritten = str(
-        llm()
-        .invoke(f"""
-    Rewrite this IT support question for better private knowledge retrieval and vendor web search. 
-    Preserve intent, add useful technical keywords, do not answer, return only the query. 
-    Question: {state["question"]}
-    """)
-        .content
-    ).strip()
+def rewrite_query(state: AgentState, *, llm: Inference):
+    rewritten, calls = llm.invoke(
+        "rewrite_query", prompts.REWRITE.format(question=state["question"])
+    )
     return {
+        "model_calls": [*state.get("model_calls", []), *calls],
         "current_query": rewritten,
         "retry_count": state["retry_count"] + 1,
         "trace": add_trace(state, f"Query rewrite -> {rewritten}"),
     }
 
 
-def generate_from_kb(state: AgentState):
+def generate_from_kb(state: AgentState, *, llm: Inference):
     context = "\n\n".join(
         f"[Source: {d.metadata.get('source', 'unknown')}]\n{d.page_content}"
         for d in state["kb_docs"]
     )
-    answer = (
-        llm()
-        .invoke(f"""
-You are an enterprise IT support copilot. Answer ONLY from the private company KB below.
-Be concise, actionable, and safe. If steps are present, present them clearly.
-Do not invent policy details. Mention that the answer is based on the company's private knowledge base.
-Question: {state["question"]}\n\nPrivate KB:\n{context}
-""")
-        .content
+    answer, calls = llm.invoke(
+        "generate_from_kb", prompts.ANSWER_KB.format(question=state["question"], context=context)
     )
     citations = []
     seen = set()
@@ -195,6 +149,7 @@ Question: {state["question"]}\n\nPrivate KB:\n{context}
             seen.add(src)
             citations.append({"title": src.split("/")[-1], "url": "", "type": "private_kb"})
     return {
+        "model_calls": [*state.get("model_calls", []), *calls],
         "answer": answer,
         "source_used": "private_kb",
         "citations": citations,
@@ -202,26 +157,23 @@ Question: {state["question"]}\n\nPrivate KB:\n{context}
     }
 
 
-def generate_from_web(state: AgentState):
-    answer = (
-        llm()
-        .invoke(f"""
-You are an enterprise IT support copilot. The private company KB was insufficient.
-Answer ONLY from the web evidence below. Clearly say this is external web information and may need IT validation before changing company-managed systems.
-Question: {state["question"]}\n\nWeb evidence:\n{state["web_results"]}
-""")
-        .content
+def generate_from_web(state: AgentState, *, llm: Inference):
+    answer, calls = llm.invoke(
+        "generate_from_web",
+        prompts.ANSWER_WEB.format(question=state["question"], context=state["web_results"]),
     )
     return {
+        "model_calls": [*state.get("model_calls", []), *calls],
         "answer": answer,
         "source_used": "web_search",
         "trace": add_trace(state, "Answer generation → WEB SEARCH"),
     }
 
 
-def direct_answer(state: AgentState):
-    answer = llm().invoke(f"Respond briefly and naturally to: {state['question']}").content
+def direct_answer(state: AgentState, *, llm: Inference):
+    answer, calls = llm.invoke("direct_answer", prompts.DIRECT.format(question=state["question"]))
     return {
+        "model_calls": [*state.get("model_calls", []), *calls],
         "answer": answer,
         "source_used": "direct",
         "trace": add_trace(state, "Direct response → no retrieval"),
@@ -236,18 +188,19 @@ def insufficient(state: AgentState):
     }
 
 
-def build_graph():
+def build_graph(llm: Inference | None = None):
+    llm = llm or Inference(settings)
     graph = StateGraph(AgentState)
     for name, fn in {
-        "route_question": route_question,
+        "route_question": partial(route_question, llm=llm),
         "retrieve_kb": retrieve_kb,
-        "grade_kb": grade_kb,
+        "grade_kb": partial(grade_kb, llm=llm),
         "search_web": search_web,
-        "grade_web": grade_web,
-        "rewrite_query": rewrite_query,
-        "generate_from_kb": generate_from_kb,
-        "generate_from_web": generate_from_web,
-        "direct_answer": direct_answer,
+        "grade_web": partial(grade_web, llm=llm),
+        "rewrite_query": partial(rewrite_query, llm=llm),
+        "generate_from_kb": partial(generate_from_kb, llm=llm),
+        "generate_from_web": partial(generate_from_web, llm=llm),
+        "direct_answer": partial(direct_answer, llm=llm),
         "insufficient": insufficient,
     }.items():
         graph.add_node(name, fn)
@@ -296,5 +249,6 @@ def ask(question: str):
         "retry_count": 0,
         "trace": [],
         "citations": [],
+        "model_calls": [],
     }
     return agent_graph.invoke(initial)

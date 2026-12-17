@@ -41,3 +41,9 @@ Recursive splitting uses 900 characters with up to 120 characters of overlap. Th
 ## 009 — Record pending work in SQLite
 
 SQLite and the vector store cannot commit together. Before an upsert, record which new IDs can be discarded. Verify the replacement IDs, then switch the active list and mark the old IDs for removal in one SQLite write. The retriever hides pending IDs. A retry finishes cleanup after an interruption. This trades extra reads and a single-writer constraint for recoverable updates. Only explicit pruning retires a missing source.
+
+## 010 — Run inference locally by default
+
+The graph used to construct a Groq client directly. It now accepts an inference service so the same nodes can run against Ollama, Groq or a test double. The default uses llama3.2:3b on loopback. Start Ollama with `OLLAMA_NO_CLOUD=1 ollama serve` for local testing. Groq requires explicit selection and a key. A local failure never switches providers. Web search is a separate integration.
+
+Ollama accepts a schema and Groq uses JSON mode. Validate both with the same Pydantic model before routing. Each node shares one retry budget across transient failures and invalid output. Disable nested SDK retries to keep the call count predictable. A retrieval rewrite has its own budget because it changes the search query. Record token counts per attempt when available and leave missing counts unknown.

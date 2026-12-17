@@ -21,3 +21,19 @@ class VectorStoreTimeoutError(VectorStoreError):
 
 class IngestionError(ValueError):
     """The document could not be parsed or traced back to its source."""
+
+
+class ProviderError(RuntimeError):
+    """Safe to report without including the provider body or prompt."""
+
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.calls = []
+
+
+class ProviderTimeout(ProviderError):
+    """The model did not respond before the request timeout."""
+
+
+class InvalidModelOutput(ProviderError):
+    """The model exhausted its response validation attempts."""

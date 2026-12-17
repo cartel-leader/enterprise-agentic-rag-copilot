@@ -17,6 +17,16 @@ class EvidenceGrade(BaseModel):
     )
 
 
+class ModelCall(TypedDict):
+    node: str
+    provider: str
+    model: str
+    input_tokens: int | None
+    output_tokens: int | None
+    latency_ms: float
+    outcome: str
+
+
 class AgentState(TypedDict):
     question: str
     current_query: str
@@ -29,3 +39,4 @@ class AgentState(TypedDict):
     retry_count: int
     trace: list[str]
     citations: list[dict]
+    model_calls: list[ModelCall]
