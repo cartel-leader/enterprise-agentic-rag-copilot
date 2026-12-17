@@ -14,12 +14,15 @@ function addMessage(role, text, source='', citations=[]){
 }
 function renderTrace(items=[]){trace.innerHTML=items.length?items.map(x=>`<div class="trace-item">${escapeHtml(x)}</div>`).join(''):'<div class="empty">No trace.</div>';}
 async function askAgent(q){
+  const key = document.getElementById('queryKey');
+  if (!key.value) { key.focus(); addMessage('assistant', 'Enter your query API key above.'); return; }
+  if (form.querySelector('button').disabled) return;
   addMessage('user',q); question.value=''; renderTrace(['Running LangGraph workflow...']); sourceUsed.textContent='Running';
   const btn=form.querySelector('button'); btn.disabled=true;
   try{
-    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
-    const data=await res.json(); if(!res.ok) throw new Error(data.detail||'Request failed');
-    addMessage('assistant',data.answer,data.source_used,data.citations||[]); renderTrace(data.trace||[]); sourceUsed.textContent=data.source_used;
+    const res=await fetch('/query',{method:'POST',headers:{'X-API-Key':key.value,'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+    const data=await res.json(); if(!res.ok) throw new Error(data.message ? data.message + ' (' + data.trace_id + ')' : 'Request failed');
+    addMessage('assistant',data.answer,data.source_used,data.citations||[]); renderTrace([...data.trace, 'Trace ID: ' + data.trace_id]); sourceUsed.textContent=data.source_used;
   }catch(e){addMessage('assistant',`Error: ${e.message}`); renderTrace(['Request failed']); sourceUsed.textContent='Error';}
   finally{btn.disabled=false;}
 }
@@ -33,5 +36,5 @@ document.getElementById('uploadBtn').onclick=async()=>{
   const file=document.getElementById('fileInput').files[0]; const key=document.getElementById('adminKey').value; const status=document.getElementById('uploadStatus');
   if(!file){status.textContent='Choose a file first.'; return;}
   status.textContent='Indexing document...'; const fd=new FormData(); fd.append('file',file);
-  try{const r=await fetch('/api/ingest',{method:'POST',headers:{'X-Admin-Key':key},body:fd}); const d=await r.json(); if(!r.ok) throw new Error(d.detail||'Upload failed'); status.textContent=`Indexed ${d.file}: ${d.chunks} chunks.`;}catch(e){status.textContent=`Error: ${e.message}`;}
+  try{const r=await fetch('/api/ingest',{method:'POST',headers:{'X-Admin-Key':key},body:fd}); const d=await r.json(); if(!r.ok) throw new Error(d.message||'Upload failed'); status.textContent=`Indexed ${d.file}: ${d.chunks} chunks.`;}catch(e){status.textContent=`Error: ${e.message}`;}
 };

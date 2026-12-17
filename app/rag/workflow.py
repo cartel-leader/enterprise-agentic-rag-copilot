@@ -245,8 +245,8 @@ def build_graph(
 agent_graph = build_graph()
 
 
-def ask(question: str):
-    trace_id = uuid4().hex
+def ask(question: str, *, trace_id: str | None = None):
+    trace_id = trace_id or uuid4().hex
     with observability.observation(
         "rag.query", "chain", client=observability.get_client(), trace_id=trace_id
     ) as fields:

@@ -2,10 +2,11 @@ from pathlib import Path
 from secrets import compare_digest
 from tempfile import TemporaryDirectory
 
-from fastapi import APIRouter, File, Header, HTTPException, UploadFile
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, File, HTTPException, Request, Security, UploadFile
+from fastapi.security import APIKeyHeader
 from starlette.concurrency import run_in_threadpool
 
+from app.api.schemas import ApiError, ChatRequest, Health, QueryResponse, UploadResponse
 from app.core.config import get_settings
 from app.core.exceptions import (
     IngestionError,
@@ -19,50 +20,57 @@ from app.services.audit import write_audit
 from app.services.indexing import Indexer
 from app.services.ingestion import SUPPORTED
 
-router = APIRouter(prefix="/api")
+router = APIRouter(responses={code: {"model": ApiError} for code in (401, 422, 500, 503)})
 settings = get_settings()
 
 
-class ChatRequest(BaseModel):
-    question: str = Field(min_length=2, max_length=3000)
+query_key = APIKeyHeader(name="X-API-Key", auto_error=False, scheme_name="QueryKey")
+admin_key = APIKeyHeader(name="X-Admin-Key", auto_error=False, scheme_name="AdminKey")
 
 
-@router.get("/health")
-def health():
-    return {"status": "ok", "service": settings.app_name}
+def authorize(provided: str | None, expected: str):
+    if not expected or not provided or not compare_digest(provided.encode(), expected.encode()):
+        raise HTTPException(status_code=401, headers={"WWW-Authenticate": "ApiKey"})
 
 
-@router.post("/chat")
-def chat(payload: ChatRequest):
+@router.get("/api/health", include_in_schema=False)
+@router.get("/health", response_model=Health)
+def health() -> Health:
+    return Health(status="ok", service=settings.app_name)
+
+
+@router.post("/api/chat", include_in_schema=False)
+@router.post("/query", responses={504: {"model": ApiError}})
+def chat(
+    payload: ChatRequest, request: Request, key: str | None = Security(query_key)
+) -> QueryResponse:
+    authorize(key, settings.query_api_key)
+    trace_id = request.state.trace_id
     try:
-        result = ask(payload.question)
-        write_audit(
-            payload.question, result["source_used"], result.get("trace", []), result["trace_id"]
+        result = ask(payload.question, trace_id=trace_id)
+        response = QueryResponse(
+            answer=result["answer"],
+            source_used=result["source_used"],
+            trace_id=trace_id,
+            trace=result.get("trace", []),
+            citations=result.get("citations", []),
+            rewritten_query=result.get("current_query", payload.question),
         )
-
-        return {
-            "answer": result["answer"],
-            "source_used": result["source_used"],
-            "trace_id": result["trace_id"],
-            "trace": result.get("trace", []),
-            "citations": result.get("citations", []),
-            "rewritten_query": result.get("current_query", payload.question),
-        }
-
+        write_audit(payload.question, response.source_used, response.trace, trace_id)
+        return response
     except (ProviderTimeout, VectorStoreTimeoutError) as exc:
         raise HTTPException(status_code=504, detail="Query timed out") from exc
     except (ProviderError, VectorStoreError) as exc:
         raise HTTPException(status_code=503, detail="Query dependency unavailable") from exc
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail="Query failed") from exc
 
 
-@router.post("/ingest")
-async def ingest(file: UploadFile = File(...), x_admin_key: str = Header(default="")):
-    if not settings.admin_api_key or not compare_digest(
-        x_admin_key.encode(), settings.admin_api_key.encode()
-    ):
-        raise HTTPException(status_code=401, detail="Invalid admin key")
+@router.post(
+    "/api/ingest",
+    response_model=UploadResponse,
+    responses={400: {"model": ApiError}, 413: {"model": ApiError}},
+)
+async def ingest(file: UploadFile = File(...), x_admin_key: str | None = Security(admin_key)):
+    authorize(x_admin_key, settings.admin_api_key)
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in SUPPORTED:
         raise HTTPException(status_code=400, detail=f"Supported: {', '.join(sorted(SUPPORTED))}")

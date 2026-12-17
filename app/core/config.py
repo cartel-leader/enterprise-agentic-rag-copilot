@@ -45,14 +45,17 @@ class Settings(BaseSettings):
     web_enabled: bool = False
     query_timeout_seconds: int = Field(120, ge=1, le=600)
     max_retries: int = Field(1, ge=0, le=3)
-    admin_api_key: str = ""
+    query_api_key: str = Field(default="", repr=False)
+    admin_api_key: str = Field(default="", repr=False)
     max_upload_mb: int = Field(10, ge=1, le=50)
     manifest_path: Path = BASE_DIR / "data" / "ingestion.db"
     audit_db_path: str = str(BASE_DIR / "data" / "audit.db")
     upload_dir: str = str(BASE_DIR / "uploads")
     sample_kb_dir: str = str(BASE_DIR / "data" / "sample_kb")
 
-    @field_validator("admin_api_key", "groq_api_key", "tavily_api_key", "pinecone_api_key")
+    @field_validator(
+        "query_api_key", "admin_api_key", "groq_api_key", "tavily_api_key", "pinecone_api_key"
+    )
     @classmethod
     def discard_placeholders(cls, value: str) -> str:
         value = value.strip()
@@ -60,6 +63,7 @@ class Settings(BaseSettings):
             "change-me",
             "replace-with-strong-random-secret",
             "your_secret_admin_key",
+            "your_query_api_key",
             "your_groq_api_key",
             "your_pinecone_api_key",
             "your_tavily_api_key",
@@ -75,6 +79,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_backend(self):
+        if self.query_api_key and self.query_api_key == self.admin_api_key:
+            raise ConfigurationError("Use separate query and admin keys")
         if self.llm_provider == "groq" and not self.groq_api_key:
             raise ConfigurationError("GROQ_API_KEY is required when using Groq")
         if self.llm_provider == "ollama" and self.ollama_model.lower().endswith(

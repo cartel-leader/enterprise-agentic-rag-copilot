@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 from fakes.providers import ScriptedModel
-from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
 from app.api import routes
 from app.core.exceptions import (
@@ -42,13 +42,20 @@ def test_expired_request_never_starts_work():
     ],
 )
 def test_query_failure_hides_internal_details(monkeypatch, failure, code):
+    from app.main import app
+
+    monkeypatch.setattr(routes.settings, "query_api_key", "test-key")
     monkeypatch.setattr(routes, "ask", Mock(side_effect=failure("private token")))
     audit = Mock()
     monkeypatch.setattr(routes, "write_audit", audit)
-    with pytest.raises(HTTPException) as exc:
-        routes.chat(routes.ChatRequest(question="VPN?"))
-    assert exc.value.status_code == code
-    assert "private token" not in exc.value.detail
+    with TestClient(app) as client:
+        response = client.post(
+            "/query", headers={"X-API-Key": "test-key"}, json={"question": "VPN?"}
+        )
+    assert response.status_code == code
+    assert "private token" not in response.text
+    assert response.json()["trace_id"] == response.headers["X-Trace-ID"]
+    assert routes.ask.call_args.kwargs["trace_id"] == response.json()["trace_id"]
     audit.assert_not_called()
 
 

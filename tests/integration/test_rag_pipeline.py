@@ -21,6 +21,7 @@ def test_upload_to_answer_and_audit(tmp_path, local_settings, embeddings, monkey
     recorder = Recorder()
     monkeypatch.setattr(observability, "get_client", lambda: recorder)
 
+    local_settings.query_api_key = "query-key"
     local_settings.admin_api_key = "fixture-key"
     local_settings.top_k = 1
     monkeypatch.setattr(audit, "settings", local_settings)
@@ -55,7 +56,9 @@ def test_upload_to_answer_and_audit(tmp_path, local_settings, embeddings, monkey
             )
             assert response.status_code == 200
         question = "How do I use the VPN?"
-        response = client.post("/api/chat", json={"question": question})
+        response = client.post(
+            "/query", headers={"X-API-Key": "query-key"}, json={"question": question}
+        )
         assert response.status_code == 200
         answer = response.json()
         assert answer["source_used"] == "private_kb"

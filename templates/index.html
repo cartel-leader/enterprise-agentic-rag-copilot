@@ -20,8 +20,8 @@
         <div class="flow-step">1. Route question</div>
         <div class="flow-step">2. Retrieve private KB</div>
         <div class="flow-step">3. Grade evidence</div>
-        <div class="flow-step">4. Web fallback if weak</div>
-        <div class="flow-step">5. Rewrite & retry</div>
+        <div class="flow-step">4. Rewrite and retry if weak</div>
+        <div class="flow-step">5. Check public search policy</div>
         <div class="flow-step">6. Grounded answer</div>
       </div>
 
@@ -34,7 +34,7 @@
           <span class="status-dot"></span>
           <span>Enterprise Knowledge Copilot</span>
         </div>
-        <span class="pill">Agentic RAG</span>
+        <input class="pill" id="queryKey" type="password" aria-label="Query API key" placeholder="Query API key" autocomplete="off" />
       </header>
 
       <section id="chat" class="chat-area">
@@ -62,7 +62,7 @@
 
     <aside class="trace-panel">
       <h2>Agent Trace</h2>
-      <p class="muted">Watch LangGraph decisions while the request runs.</p>
+      <p class="muted">Review LangGraph decisions after each answer.</p>
       <div id="trace" class="trace-list"><div class="empty">No request yet.</div></div>
       <div class="source-box">
         <span>Final Source</span>
@@ -74,7 +74,7 @@
   <div id="uploadModal" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head"><h2>Ingest Company Document</h2><button id="closeUpload">×</button></div>
-      <p class="muted">Upload PDF, TXT, Markdown, or DOCX. The document is chunked, embedded, and indexed into Pinecone.</p>
+      <p class="muted">Upload PDF, TXT, Markdown, or DOCX. The document is chunked, embedded, and indexed into the configured vector store.</p>
       <input id="adminKey" type="password" placeholder="Admin API key" />
       <input id="fileInput" type="file" accept=".pdf,.txt,.md,.docx" />
       <button id="uploadBtn" class="send-btn full">Index Document</button>
