@@ -89,3 +89,15 @@ Admit two concurrent queries per process by default on the 8 GB development mach
 ## 016 — Require an audit record for successful answers
 
 An admitted query records its trace ID, status and time spent preparing the response. Keep successful questions in the existing local audit table. Omit questions and raw exceptions for failed queries. Older rows keep unknown status and latency as NULL. If a successful answer cannot be audited, return 503. If the query already failed, preserve that failure. This policy makes SQLite a required dependency. Optional observability exports remain best effort.
+
+## 017 — Keep inference native on the 8 GB development Mac
+
+Ollama stays on macOS to use the existing model cache and Metal. The Linux API uses CPU-only PyTorch wheels for MiniLM on ARM64 and x86-64. Pin those URLs in the resolver so the hash-checked pip export selects the correct wheels. This adds two URLs to maintain during upgrades. The tested target is Linux ARM64.
+
+Native clients use loopback. The container uses the Docker host alias. Both readiness and inference accept only these two configured origins. Bind the published API to Mac loopback and keep Ollama on host loopback. This requires a runtime that can route the host alias to the Mac. The setup was exercised with Colima.
+
+## 018 — Separate setup from serving
+
+A single image supplies a short-lived setup process and a single-worker API. Wait for successful setup before starting the API because two processes cannot open the same embedded Qdrant directory. Setup validates the collection and uses the existing incremental indexer. It loads the model to validate the embedding space even on an unchanged import. The API can then use its cached copy offline. A cold start costs extra time, but the processes do not hold model weights in memory together.
+
+Keep the collection, manifest and audit database in one named volume and the replaceable embedding cache in another. Mount temporary uploads in memory. Both services run with an unprivileged UID, a read-only root filesystem and a memory cap. A strict build allowlist keeps local databases, credentials and unrelated files out of the image. Add new bundled documents to both the allowlist and setup explicitly.

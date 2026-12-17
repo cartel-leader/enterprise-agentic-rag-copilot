@@ -157,20 +157,68 @@ The app excludes questions, prompts, answers, document text, filenames, raw URLs
 
 Missing keys or unsupported endpoints disable export. Delivery is best effort. The SDK batches exports and the server flushes at shutdown. A trace ID does not guarantee delivery. Tests use fake clients and the real SDK with an in-memory exporter, without cloud credentials.
 
-### Docker
+## Docker Compose on Apple Silicon
 
-This container runs the API. Local inference requires Ollama on the same loopback interface. The container cannot reach a host Ollama server through its own localhost. Use the native setup above for local chat. Use unquoted values in the Docker env file. The example mounts the project data directory. Keep the same absolute path inside the container because the manifest uses it to identify the store. Stop the host app first.
+Run Ollama natively on the Mac and the API in one Linux ARM64 container. The one-shot setup service prepares the sample KB before the API opens embedded Qdrant. The two services share a model cache and a data volume. The native checkout's databases stay separate.
+
+### First run
+
+Use Docker with Compose and Buildx. On an 8 GB Mac, the tested setup is [Colima](https://github.com/abiosoft/colima) with two CPUs and 2 GiB of VM memory. If needed, install `brew install colima docker docker-compose docker-buildx` and follow the Homebrew plugin instructions from `brew info docker-compose`. Check `docker compose version` and `docker buildx version`. These commands assume the repo root.
+
+Start the host model server in one terminal if it is stopped. Cache `llama3.2:3b` once with `ollama pull llama3.2:3b` if needed.
 
 ```bash
-docker build -t it-support-rag .
-docker run --rm -p 127.0.0.1:8080:8080 --env-file .env \
-  -e VECTOR_BACKEND=qdrant -e QDRANT_PATH="$PWD/data/qdrant" -e MANIFEST_PATH="$PWD/data/ingestion.db" \
-  -v "$PWD/data:$PWD/data" it-support-rag
+OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NUM_PARALLEL=1 OLLAMA_CONTEXT_LENGTH=4096 ollama serve
+```
+
+In a second terminal, start the dedicated VM and generate a local test key. The export selects the Docker context for this shell. Skip the Colima commands if using an existing compatible Docker engine with host access through `host.docker.internal`.
+
+```bash
+colima start rag --activate=false --cpus 2 --memory 2 --disk 12 --mount none --vm-type vz
+export DOCKER_CONTEXT=colima-rag
+export COMPOSE_DISABLE_ENV_FILE=1
+export QUERY_API_KEY="$(openssl rand -hex 32)"
+docker compose config -q
+docker compose up -d --build --wait --wait-timeout 300
+docker compose ps -a
+docker compose logs setup
+curl -fsS http://127.0.0.1:8080/ready
+curl -fsS http://127.0.0.1:8080/query \
+  -H "X-API-Key: $QUERY_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"question":"What is the minimum password length for company passwords?"}'
+```
+
+The setup container should exit with status 0. Docker health checks use `/health`. Check `/ready` separately and retry after five seconds during a cold start. For the sample question, check for 14 and a handbook citation. The first build needs internet for the Python base image and hashed dependencies. Setup downloads the pinned MiniLM snapshot once. The API runs with the Hugging Face cache offline.
+
+The UI is at <http://127.0.0.1:8080>. For a local demo on macOS, `printf %s "$QUERY_API_KEY" | pbcopy` copies the temporary key for the password field. Clear the clipboard afterward. Export a separate `ADMIN_API_KEY` before startup to enable uploads. Keys are runtime environment variables visible to Docker administrators. Avoid sharing resolved Compose output. Set `RAG_PORT` before startup if port 8080 is in use.
+
+### Restart and persistence
+
+Keep the same shell exports for the full session. In a new shell, set them again. Use a fresh key when recreating the API. Reuse the existing VM with `colima start rag`.
+
+```bash
+docker compose down
+RAG_SETUP_OFFLINE=1 docker compose up -d --wait --wait-timeout 120
+docker compose logs setup
+docker stats --no-stream
+```
+
+Both documents should report zero new vectors on an unchanged restart. Rebuild with `--build` after changing the source. Stop the API before rerunning setup or another importer because Qdrant holds an exclusive file lock. If the offline cache is empty or the model revision changes, leave `RAG_SETUP_OFFLINE` unset for the next setup.
+
+- `state` stores Qdrant, the ingestion manifest and the audit database together under `/var/lib/rag`. Keep that path stable for manifest identity. Back up the volume with the API stopped. Uploaded source files are temporary.
+- `models` stores the Hugging Face cache. Ollama weights stay on macOS. These volumes belong to the selected Docker engine. Removing volumes or deleting the VM can erase data.
+- Each service has a 1.5 GiB memory ceiling. The API uses one worker and admits one query at a time. Run `docker compose logs --tail=50 api` for startup failures. For a 503 check the setup exit status, Ollama model and audit permissions. Avoid exposing Ollama on all interfaces.
+
+Stop without removing data, then release VM memory. Stop the native Ollama server separately with Ctrl+C if you started it for this session.
+
+```bash
+docker compose down
+colima stop rag
 ```
 
 ## Updating dependencies
 
-Edit `pyproject.toml`, then regenerate the lock and both pip exports together. Docker installs the runtime export.
+Edit `pyproject.toml`, then regenerate the lock and both pip exports together. Docker installs the runtime export with hash verification. When upgrading PyTorch, update the matching Linux CPU wheel URLs in `pyproject.toml` for both architectures, regenerate the lock and check that the container reports `torch.version.cuda is None`.
 
 ```bash
 uv lock

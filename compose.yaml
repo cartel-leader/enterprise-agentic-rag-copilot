@@ -1,0 +1,43 @@
+name: it-support-rag
+
+x-runtime: &runtime
+  image: it-support-rag:local
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:size=128m,mode=1777
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  cpus: 2
+  mem_limit: 1536m
+  volumes:
+    - state:/var/lib/rag
+    - models:/home/rag/.cache/huggingface
+
+services:
+  setup:
+    <<: *runtime
+    build: .
+    environment:
+      HF_HUB_OFFLINE: ${RAG_SETUP_OFFLINE:-0}
+    command: ["python", "-m", "scripts.bootstrap"]
+
+  api:
+    <<: *runtime
+    pull_policy: never
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      QUERY_API_KEY: ${QUERY_API_KEY:?Set QUERY_API_KEY before starting Compose}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      MAX_CONCURRENT_QUERIES: "1"
+    ports:
+      - "127.0.0.1:${RAG_PORT:-8080}:8080"
+    stop_grace_period: 135s
+
+volumes:
+  state:
+  models:
