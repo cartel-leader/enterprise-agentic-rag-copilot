@@ -2,16 +2,16 @@ import time
 
 import httpx
 import pytest
+from fakes.retrieval import hit
 
 from app.core.exceptions import InvalidModelOutput, ProviderTimeout, VectorStoreError
-from app.rag.retrieval import Evidence
 from app.rag.workflow import bounded
 
 KB = '{"route":"kb"}'
 GOOD = '{"grade":"good"}'
 WEAK = '{"grade":"weak"}'
 ANSWER = '{"answer":"Use VPN","evidence_ids":["E1"]}'
-HITS = [Evidence("chunk", "doc", "Use VPN", "vpn.md", 1, 0.6)]
+HITS = [hit()]
 WEB = {
     "results": [
         {"title": "Chrome", "url": "https://support.google.com", "content": "Update Chrome."}
@@ -23,7 +23,7 @@ PUBLIC = "How do I update Google Chrome?"
 def test_strong_evidence(scenario):
     result, kb, web = scenario([KB, GOOD, ANSWER], [HITS])
     assert result["source_used"] == "private_kb"
-    assert result["citations"][0]["chunk_id"] == "chunk"
+    assert result["citations"][0]["chunk_id"] == "vpn-1"
     kb.assert_called_once()
     web.assert_not_called()
 

@@ -53,4 +53,18 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "tests"]
+addopts = "--strict-markers"
+markers = [
+    "unit: individual functions and graph behavior with scripted dependencies",
+    "integration: local components working together",
+    "live: opt-in tests with a cached model or local Ollama",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true

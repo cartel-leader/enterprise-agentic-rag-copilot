@@ -90,6 +90,7 @@ def test_local_dry_run(local_settings, monkeypatch):
     assert not local_settings.qdrant_path.exists()
 
 
+@pytest.mark.live
 @pytest.mark.skipif(os.getenv("TEST_MINILM") != "1", reason="Requires a cached MiniLM snapshot")
 def test_cached_minilm(local_settings, monkeypatch):
     from app.services.ingestion import chunk_documents, load_file

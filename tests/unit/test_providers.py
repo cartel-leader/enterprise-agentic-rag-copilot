@@ -3,6 +3,7 @@ from unittest.mock import Mock
 import groq
 import httpx
 import pytest
+from fakes.providers import ScriptedModel
 from pydantic import ValidationError
 
 from app.core.config import Settings
@@ -41,8 +42,7 @@ def test_ollama_defaults(offline_settings, monkeypatch):
 
 @pytest.mark.parametrize("bad", ["", "not json", '{"route":"other"}'])
 def test_structured_recovery(offline_settings, bad):
-    fake = Mock()
-    fake.complete.side_effect = [Reply(bad, 10, 3), Reply('{"route":"kb"}', 14, 9)]
+    fake = ScriptedModel([Reply(bad, 10, 3), Reply('{"route":"kb"}', 14, 9)])
     result, calls = Inference(offline_settings, fake).invoke("route", "vpn", RouteDecision)
     assert result.route == "kb"
     assert [c["outcome"] for c in calls] == ["invalid_output", "ok"]
@@ -135,8 +135,7 @@ def test_groq_json_and_text(monkeypatch):
 def test_graph_injects_provider_and_keeps_per_request_usage(offline_settings):
     from app.rag.workflow import build_graph
 
-    fake = Mock()
-    fake.complete.side_effect = [Reply('{"route":"direct"}'), Reply("Hi!")] * 2
+    fake = ScriptedModel(['{"route":"direct"}', "Hi!"] * 2)
     graph = build_graph(Inference(offline_settings, fake))
     for _ in range(2):
         result = graph.invoke({"question": "hello"})

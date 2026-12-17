@@ -12,7 +12,8 @@ from app.rag.state import EvidenceGrade, RouteDecision
 pytestmark = pytest.mark.skipif(os.getenv("TEST_OLLAMA") != "1", reason="Requires local Ollama")
 
 
-def test_local_structured_inference(offline_settings):
+@pytest.mark.live
+def test_local_structured_inference(offline_settings, ollama_loopback):
     llm = Inference(Settings(_env_file=None, llm_provider="ollama", ollama_model="llama3.2:3b"))
     question = "How do I connect to the company VPN?"
     route, routing = llm.invoke(

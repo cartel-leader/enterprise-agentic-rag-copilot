@@ -44,7 +44,15 @@ python -m pip check
 python -m pytest -q
 ```
 
-The default suite tests storage with deterministic vectors in temporary directories. Pinecone calls are mocked. Once the pinned MiniLM snapshot is cached, include the real CPU retrieval check with:
+For a quick check, run `pytest -m unit`. Use `pytest -m "integration and not live"` to exercise local components together. The offline suite ignores developer credentials, blocks Python socket connections and runs Qdrant and SQLite in temporary directories. One test follows an upload through retrieval, citation selection and the saved audit record.
+
+Run the coverage check from the repository root. It fails below 80% combined line and branch coverage across `app/`.
+
+```bash
+uv run --locked --offline pytest -m "not live" -q --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=80
+```
+
+Tests marked `live` use local models only. Once the pinned MiniLM snapshot is cached, include the real CPU retrieval check with:
 
 ```bash
 HF_HUB_OFFLINE=1 TEST_MINILM=1 uv run --locked pytest -q

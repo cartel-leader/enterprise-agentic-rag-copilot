@@ -57,3 +57,11 @@ Ollama accepts a schema and Groq uses JSON mode. Validate both with the same Pyd
 **Why use short evidence labels?** A small model can select E1 more easily than copy a UUID. Resolve labels against the current passages and return the original IDs. Empty or unknown labels cause abstention. Checking whether a claim follows from a passage is a separate evaluation.
 
 **What happens on timeout?** Return a timeout error. An outstanding call may still finish, so limit concurrent calls and keep failed dependencies separate from weak evidence.
+
+## 012 — Test the path a request takes
+
+**Why script model responses?** They let us reproduce a bad rewrite or a missing citation on demand. The graph tests check the order of the steps, including when search must be skipped.
+
+**Why test concurrent requests?** A VPN answer could cite an MFA document if two requests shared state. The test pauses both requests inside retrieval so they overlap every time.
+
+**What does the 80% check measure?** It counts executed lines and branches in the application. We check answer quality separately. Local model tests are optional so a fresh checkout can run the offline suite without model weights.

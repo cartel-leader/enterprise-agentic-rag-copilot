@@ -1,71 +1,118 @@
+import os
 import socket
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
+
+_connect = socket.socket.connect
+_resolve = socket.getaddrinfo
+
+
+def _deny(*args, **kwargs):
+    raise AssertionError("Network access is disabled for tests")
+
+
+def pytest_configure(config):
+    # Routes and the graph read settings at import time, before function fixtures run.
+    patch = pytest.MonkeyPatch()
+    config.add_cleanup(patch.undo)
+    patch.setitem(Settings.model_config, "env_file", None)
+    for name in list(os.environ):
+        if name.lower() in Settings.model_fields:
+            patch.delenv(name)
+    for key in ("LANGCHAIN_TRACING_V2", "LANGSMITH_TRACING"):
+        patch.setenv(key, "false")
+    patch.setenv("HF_HUB_OFFLINE", "1")
+    patch.setenv("HF_HUB_DISABLE_TELEMETRY", "1")
+    temp = TemporaryDirectory()
+    config.add_cleanup(temp.cleanup)
+    for key, filename in [
+        ("AUDIT_DB_PATH", "audit.db"),
+        ("MANIFEST_PATH", "manifest.db"),
+        ("QDRANT_PATH", "vectors"),
+        ("UPLOAD_DIR", "uploads"),
+    ]:
+        patch.setenv(key, str(Path(temp.name) / filename))
+    get_settings.cache_clear()
+    patch.setattr(socket.socket, "connect", _deny)
+    patch.setattr(socket.socket, "connect_ex", _deny)
+    patch.setattr(socket, "getaddrinfo", _deny)
+
+
+def pytest_collection_modifyitems(items):
+    for item in items:
+        group = "integration" if item.path.parent.name == "integration" else "unit"
+        item.add_marker(getattr(pytest.mark, group))
+
+
+@pytest.fixture
+def ollama_loopback(monkeypatch):
+    def resolve(host, port, *args, **kwargs):
+        if (host, port) != ("127.0.0.1", 11434):
+            _deny()
+        return _resolve(host, port, *args, **kwargs)
+
+    def connect(sock, address):
+        if address != ("127.0.0.1", 11434):
+            _deny()
+        return _connect(sock, address)
+
+    monkeypatch.setattr(socket, "getaddrinfo", resolve)
+    monkeypatch.setattr(socket.socket, "connect", connect)
 
 
 @pytest.fixture
 def offline_settings(monkeypatch, tmp_path):
-    """Keep local API keys and developer overrides out of settings tests."""
-    for name in Settings.model_fields:
-        monkeypatch.delenv(name.upper(), raising=False)
-        monkeypatch.delenv(name, raising=False)
-    monkeypatch.setitem(Settings.model_config, "env_file", None)
     monkeypatch.chdir(tmp_path)
     return Settings(_env_file=None)
 
 
 @pytest.fixture
-def block_network(monkeypatch):
-    def reject_connection(*args, **kwargs):
-        pytest.fail("Smoke tests must run without a network connection")
-
-    monkeypatch.setattr(socket.socket, "connect", reject_connection)
-    monkeypatch.setattr(socket.socket, "connect_ex", reject_connection)
+def block_network():
+    # Existing tests request this fixture explicitly. The session guard also covers imports.
+    assert socket.socket.connect is _deny
 
 
 @pytest.fixture
 def local_settings(offline_settings, tmp_path):
-    return offline_settings.model_copy(update={"qdrant_path": tmp_path / "vectors"})
+    return offline_settings.model_copy(
+        update={
+            "qdrant_path": tmp_path / "vectors",
+            "manifest_path": tmp_path / "manifest.db",
+            "audit_db_path": str(tmp_path / "audit.db"),
+            "upload_dir": str(tmp_path / "uploads"),
+        }
+    )
 
 
 @pytest.fixture
 def embeddings():
-    from langchain_core.embeddings import Embeddings
-
-    from app.rag.embeddings import DIMENSION
-
-    class TopicEmbeddings(Embeddings):
-        def embed_query(self, text):
-            if "vpn" in text.lower():
-                return [1.0, 0.0] + [0.0] * (DIMENSION - 2)
-            return [0.0, 1.0] + [0.0] * (DIMENSION - 2)
-
-        def embed_documents(self, texts):
-            return [self.embed_query(text) for text in texts]
+    from fakes.retrieval import TopicEmbeddings
 
     return TopicEmbeddings()
 
 
 @pytest.fixture
-def scenario(offline_settings, block_network):
-    """Queue model replies and KB results without starting external clients."""
-    from unittest.mock import Mock
+def scenario(offline_settings):
+    from fakes.providers import ScriptedModel, fake_web
+    from fakes.retrieval import fake_retriever
 
-    from app.rag.providers import Inference, Reply
+    from app.rag.providers import Inference
     from app.rag.workflow import build_graph
 
     def run(replies, searches=(), *, question="VPN setup?", web=None, **options):
         config = offline_settings.model_copy(update=options)
-        fake = Mock()
-        fake.complete.side_effect = [Reply(x) if isinstance(x, str) else x for x in replies]
-        retrieve = Mock(side_effect=searches)
-        search = Mock(return_value=web)
+        retrieve = fake_retriever(searches)
+        search = fake_web(web)
         graph = build_graph(
-            Inference(config, fake), settings=config, retriever=retrieve, web_search=search
+            Inference(config, ScriptedModel(replies)),
+            settings=config,
+            retriever=retrieve,
+            web_search=search,
         )
-        result = graph.invoke({"question": question})
-        return result, retrieve, search
+        return graph.invoke({"question": question}), retrieve, search
 
     return run
