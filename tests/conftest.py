@@ -21,7 +21,7 @@ def pytest_configure(config):
     config.add_cleanup(patch.undo)
     patch.setitem(Settings.model_config, "env_file", None)
     for name in list(os.environ):
-        if name.lower() in Settings.model_fields:
+        if name.lower() in Settings.model_fields or name.startswith(("LANGFUSE_", "OTEL_")):
             patch.delenv(name)
     for key in ("LANGCHAIN_TRACING_V2", "LANGSMITH_TRACING"):
         patch.setenv(key, "false")
