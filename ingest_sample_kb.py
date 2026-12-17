@@ -1,18 +1,7 @@
-from pathlib import Path
+"""Shortcut for the bundled knowledge base."""
 
 from app.core.config import get_settings
-from app.rag.vectorstore import add_documents
-from app.services.ingestion import chunk_documents, load_file
+from scripts.ingest import main
 
-settings = get_settings()
-
-folder = Path(settings.sample_kb_dir)
-files = [p for p in folder.iterdir() if p.is_file()]
-
-all_docs = []
-
-for path in files:
-    all_docs.extend(load_file(path))
-chunks = chunk_documents(all_docs)
-ids = add_documents(chunks)
-print(f"Indexed {len(files)} files-> {len(chunks)} chunks with ids: {ids}")
+if __name__ == "__main__":
+    main(["--path", get_settings().sample_kb_dir])

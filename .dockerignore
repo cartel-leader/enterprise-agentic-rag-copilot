@@ -28,3 +28,6 @@ evals/results
 requirements-dev.txt
 data/qdrant/
 .huggingface/
+
+PROJECT_CONTEXT.md
+data/ingestion.db*

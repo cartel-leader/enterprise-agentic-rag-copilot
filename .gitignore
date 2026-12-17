@@ -31,3 +31,6 @@ evals/results/
 .idea/
 data/qdrant/
 .huggingface/
+
+PROJECT_CONTEXT.md
+data/ingestion.db*

@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     max_retries: int = Field(1, ge=0, le=3)
     admin_api_key: str = ""
     max_upload_mb: int = Field(10, ge=1, le=50)
+    manifest_path: Path = BASE_DIR / "data" / "ingestion.db"
     audit_db_path: str = str(BASE_DIR / "data" / "audit.db")
     upload_dir: str = str(BASE_DIR / "uploads")
     sample_kb_dir: str = str(BASE_DIR / "data" / "sample_kb")

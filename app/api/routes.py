@@ -1,14 +1,17 @@
 from pathlib import Path
 from secrets import compare_digest
+from tempfile import TemporaryDirectory
 
 from fastapi import APIRouter, File, Header, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import get_settings
-from app.rag.vectorstore import add_documents
+from app.core.exceptions import IngestionError, VectorStoreError
 from app.rag.workflow import ask
 from app.services.audit import write_audit
-from app.services.ingestion import SUPPORTED, chunk_documents, load_file
+from app.services.indexing import Indexer
+from app.services.ingestion import SUPPORTED
 
 router = APIRouter(prefix="/api")
 settings = get_settings()
@@ -50,17 +53,36 @@ async def ingest(file: UploadFile = File(...), x_admin_key: str = Header(default
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in SUPPORTED:
         raise HTTPException(status_code=400, detail=f"Supported: {', '.join(sorted(SUPPORTED))}")
+    filename = Path(file.filename.replace("\\", "/")).name
+    limit = settings.max_upload_mb * 1024 * 1024
+    if file.size is not None and file.size > limit:
+        raise HTTPException(status_code=413, detail="Upload too large")
     upload_dir = Path(settings.upload_dir)
     upload_dir.mkdir(parents=True, exist_ok=True)
-    filename = Path(file.filename or "upload").name
-    dest = upload_dir / filename
-    dest.write_bytes(await file.read())
-    docs = load_file(dest)
-    chunks = chunk_documents(docs)
-    ids = add_documents(chunks)
+    with TemporaryDirectory(dir=upload_dir) as temp:
+        dest = Path(temp) / ("document" + suffix)
+        size = 0
+        with dest.open("wb") as output:
+            while data := await file.read(64 * 1024):
+                size += len(data)
+                if size > limit:
+                    raise HTTPException(status_code=413, detail="Upload too large")
+                output.write(data)
+
+        def index_upload():
+            return Indexer(settings).ingest(dest, root="uploads", source=f"upload:{filename}")
+
+        try:
+            result = await run_in_threadpool(index_upload)
+        except IngestionError as exc:
+            raise HTTPException(
+                status_code=422, detail="Document is invalid or has no extractable text"
+            ) from exc
+        except VectorStoreError as exc:
+            raise HTTPException(status_code=503, detail="Indexing unavailable") from exc
     return {
-        "message": "Document indexed",
-        "file": dest.name,
-        "chunks": len(chunks),
-        "ids_created": len(ids),
+        "message": result.status,
+        "file": filename,
+        "chunks": result.chunks,
+        "ids_created": result.written,
     }

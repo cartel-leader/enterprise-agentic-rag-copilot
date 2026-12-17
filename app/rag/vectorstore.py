@@ -1,19 +1,42 @@
-from functools import cache
-from threading import Lock
+import atexit
+from functools import cache, cached_property
+from threading import Lock, RLock
 
-from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
 from langchain_core.runnables import RunnableLambda
 
 from app.core.config import Settings, get_settings
 from app.rag.embeddings import load_embeddings
 from app.rag.pinecone_store import open_pinecone
 from app.rag.qdrant_store import QdrantStore
+from app.services.manifest import Manifest
 
 _init_lock = Lock()
 
 
+# Embedded Qdrant and the manifest share one process. Serialize read/write transitions.
+index_lock = RLock()
+
+
+class DeferredEmbeddings(Embeddings):
+    """An unchanged import needs only vector IDs, even on a cold start."""
+
+    def __init__(self, settings):
+        self.settings = settings
+
+    @cached_property
+    def model(self):
+        return load_embeddings(self.settings)
+
+    def embed_documents(self, texts):
+        return self.model.embed_documents(texts)
+
+    def embed_query(self, text):
+        return self.model.embed_query(text)
+
+
 def open_store(settings: Settings, *, create=False):
-    embeddings = load_embeddings(settings)
+    embeddings = load_embeddings(settings) if create else DeferredEmbeddings(settings)
     if settings.vector_backend == "pinecone":
         return open_pinecone(settings, embeddings, create=create)
     return QdrantStore(settings, embeddings, create=create)
@@ -22,6 +45,17 @@ def open_store(settings: Settings, *, create=False):
 @cache
 def _store():
     return open_store(get_settings())
+
+
+@atexit.register
+def close_vectorstore():
+    # Release the embedded file lock before Python tears down SQLite and portalocker.
+    with _init_lock:
+        if _store.cache_info().currsize:
+            store = _store()
+            if isinstance(store, QdrantStore):
+                store.close()
+            _store.cache_clear()
 
 
 def get_vectorstore():
@@ -33,8 +67,12 @@ def get_vectorstore():
 def get_retriever():
     store = get_vectorstore()
     k = get_settings().top_k
-    return RunnableLambda(lambda query: store.similarity_search(query, k=k))
+    manifest = Manifest(get_settings())
 
+    def search(query: str):
+        with index_lock:
+            hidden = manifest.hidden_ids()
+            docs = store.similarity_search(query, k=k + len(hidden))
+            return [doc for doc in docs if doc.metadata.get("chunk_id", doc.id) not in hidden][:k]
 
-def add_documents(chunks: list[Document]) -> list[str]:
-    return get_vectorstore().add_documents(chunks)
+    return RunnableLambda(search)

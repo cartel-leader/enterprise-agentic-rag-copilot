@@ -55,7 +55,7 @@ class QdrantStore:
         vectors = self.embeddings.embed_documents([doc.page_content for doc in chunks])
         points = [
             models.PointStruct(
-                id=str(uuid4()),
+                id=doc.id or str(uuid4()),
                 vector=vector,
                 payload={"text": doc.page_content, "metadata": doc.metadata},
             )
@@ -64,6 +64,26 @@ class QdrantStore:
         with self.lock:
             self.client.upsert(self.name, points=points, wait=True)
         return [str(point.id) for point in points]
+
+    def existing_ids(self, ids: list[str]) -> set[str]:
+        with self.lock:
+            return (
+                {
+                    str(point.id)
+                    for point in self.client.retrieve(
+                        self.name, ids=ids, with_payload=False, with_vectors=False
+                    )
+                }
+                if ids
+                else set()
+            )
+
+    def delete_ids(self, ids: list[str]):
+        if ids:
+            with self.lock:
+                self.client.delete(
+                    self.name, points_selector=models.PointIdsList(points=ids), wait=True
+                )
 
     def similarity_search(self, query: str, k: int) -> list[Document]:
         vector = self.embeddings.embed_query(query)

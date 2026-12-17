@@ -29,3 +29,15 @@ Two models can both return 384 numbers and disagree about which documents are cl
 ## 006 — Provision separately
 
 The old query path could delete a whole Pinecone index after a dimension change. Only the provisioning command can request creation. A missing collection during retrieval raises an error. No code path needs permission to delete an index. Keep the previous collection available until retrieval checks pass on its replacement.
+
+## 007 — Identify documents separately from their contents
+
+A policy keeps its source ID when someone corrects a paragraph. SHA-256 identifies the file version. The chunk UUID includes the source, version, splitter settings, page and position. Identical imports can reuse vectors. Editing a single line changes the version for the entire document, so large files can be expensive to update.
+
+## 008 — Keep the existing splitter as a baseline
+
+Recursive splitting uses 900 characters with up to 120 characters of overlap. The optional section strategy keeps Markdown headings separate. It may separate useful facts too, so compare both on the same questions before changing the default. Offsets refer to extracted text within a page.
+
+## 009 — Record pending work in SQLite
+
+SQLite and the vector store cannot commit together. Before an upsert, record which new IDs can be discarded. Verify the replacement IDs, then switch the active list and mark the old IDs for removal in one SQLite write. The retriever hides pending IDs. A retry finishes cleanup after an interruption. This trades extra reads and a single-writer constraint for recoverable updates. Only explicit pruning retires a missing source.

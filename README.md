@@ -55,8 +55,8 @@ Use the repository root. Stop the app before opening its local database from ano
 export VECTOR_BACKEND=qdrant
 uv run --locked python -m scripts.provision_index --dry-run
 uv run --locked python -m scripts.provision_index
-# Import once. Repeating this step can duplicate chunks.
-uv run --locked python ingest_sample_kb.py
+uv run --locked python -m scripts.ingest --path data/sample_kb --dry-run
+uv run --locked python -m scripts.ingest --path data/sample_kb
 uv run --locked python -c 'from app.rag.vectorstore import get_retriever; print(get_retriever().invoke("How do I connect to the VPN?")[0])'
 ```
 
@@ -64,13 +64,22 @@ The default collection is `company_it_kb_v1` under `data/qdrant`. Each query emb
 
 The app checks for 384 dimensions, cosine distance, MiniLM model identity and the pinned revision when opening the store. Missing metadata or a mismatch stops the operation. Choose a fresh collection name and re-embed the original documents. Restart the process after changing settings.
 
+### Updating the knowledge base
+
+Run the same import again after editing a file. The CLI reads supported files directly in the selected directory, skips symlinks and reports missing sources. It parses and splits unchanged files to check the expected IDs, but only embeds missing chunks. The short command `uv run --locked python ingest_sample_kb.py` uses `SAMPLE_KB_DIR`.
+
+- `CHUNK_SIZE=900` and `CHUNK_OVERLAP=120` are character counts. Try `CHUNK_STRATEGY=section` to split Markdown at headings before splitting long sections. Other formats use the recursive splitter.
+- Run with `--dry-run` to preview chunk counts and missing sources without opening the vector store. Add `--prune` to a real import only after checking the list. It removes missing sources managed from that directory in the selected collection. Empty directories are refused for real imports.
+- Keep `MANIFEST_PATH` (default `data/ingestion.db`) with the corresponding vector store. Retry the same import after an interruption. The retriever excludes IDs awaiting cleanup. Use a fresh collection for legacy random-ID data. The manifest cannot identify those old vectors.
+- Use one writer per store. Embedded Qdrant takes an exclusive directory lock. Directory imports and uploads have separate identities. Uploading the same basename updates that uploaded document. Temporary copies are removed, so retain your original files.
+
 ### Optional Pinecone backend
 
-`VECTOR_BACKEND=pinecone` requires a key and a compatible index. Model and revision tags apply to the entire index across namespaces. Legacy untagged indexes are rejected and left untouched. Remote creation additionally requires the CLI flag `--allow-remote` and may incur charges. Stay with Qdrant for free local use. `INDEX_TIMEOUT_SECONDS` sets the Pinecone readiness budget.
+`VECTOR_BACKEND=pinecone` requires a key and a compatible index. Model and revision tags apply to the entire index across namespaces. Legacy untagged indexes are rejected and left untouched. Remote creation and CLI imports additionally require the CLI flag `--allow-remote` and may incur charges. Stay with Qdrant for free local use. `INDEX_TIMEOUT_SECONDS` sets the Pinecone readiness budget.
 
 ## Live demo
 
-Use fictional documents only. Groq receives questions and context. Weak retrieval can send a question to Tavily. SQLite stores the question and execution steps locally. Keep the server on localhost. The query endpoint has no authentication and the configured upload limit is currently unenforced.
+Use fictional documents only. Groq receives questions and context. Weak retrieval can send a question to Tavily. SQLite stores the question and execution steps locally. Keep the server on localhost. The query endpoint has no authentication. The upload handler enforces MAX_UPLOAD_MB after multipart parsing. Configure a request size limit at the proxy before exposing the app.
 
 The live demo needs provider accounts. Check free quotas and disable billing before use. Skip this section if free access is unavailable.
 
@@ -94,13 +103,13 @@ The UI shows execution steps after the request finishes. Citations list candidat
 
 ### Docker
 
-The same live-demo limitations apply. Use unquoted values in the Docker env file. The example mounts a previously provisioned local database. Stop the host app first.
+The same live-demo limitations apply. Use unquoted values in the Docker env file. The example mounts the project data directory. Keep the same absolute path inside the container because the manifest uses it to identify the store. Stop the host app first.
 
 ```bash
 docker build -t it-support-rag .
 docker run --rm -p 127.0.0.1:8080:8080 --env-file .env \
-  -e VECTOR_BACKEND=qdrant -e QDRANT_PATH=/app/data/qdrant \
-  -v "$PWD/data/qdrant:/app/data/qdrant" it-support-rag
+  -e VECTOR_BACKEND=qdrant -e QDRANT_PATH="$PWD/data/qdrant" -e MANIFEST_PATH="$PWD/data/ingestion.db" \
+  -v "$PWD/data:$PWD/data" it-support-rag
 ```
 
 ## Updating dependencies
