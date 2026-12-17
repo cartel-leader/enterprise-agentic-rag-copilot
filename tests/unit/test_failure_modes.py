@@ -56,7 +56,8 @@ def test_query_failure_hides_internal_details(monkeypatch, failure, code):
     assert "private token" not in response.text
     assert response.json()["trace_id"] == response.headers["X-Trace-ID"]
     assert routes.ask.call_args.kwargs["trace_id"] == response.json()["trace_id"]
-    audit.assert_not_called()
+    assert audit.call_args.args == ("", "error", [], response.json()["trace_id"])
+    assert audit.call_args.kwargs["http_status"] == code
 
 
 @pytest.mark.parametrize(

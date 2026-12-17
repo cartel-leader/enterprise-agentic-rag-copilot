@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     grading_enabled: bool = True
     rewrite_enabled: bool = True
     web_enabled: bool = False
+    max_concurrent_queries: int = Field(2, ge=1, le=4)
     query_timeout_seconds: int = Field(120, ge=1, le=600)
     max_retries: int = Field(1, ge=0, le=3)
     query_api_key: str = Field(default="", repr=False)

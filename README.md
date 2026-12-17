@@ -90,9 +90,17 @@ Run the same import again after editing a file. The CLI reads supported files di
 
 ## Local chat
 
-1. Provision and import the sample KB as above. Keep the API on localhost. Queries are unauthenticated and SQLite stores questions and the execution trace.
+1. Provision the index and import the sample KB as above. Keep the API on localhost. SQLite stores questions for successful queries.
 2. Install Ollama and download the local model once with `ollama pull llama3.2:3b`. Start the server with `OLLAMA_NO_CLOUD=1 ollama serve` if it is not running.
-3. In another terminal run `LLM_PROVIDER=ollama VECTOR_BACKEND=qdrant WEB_ENABLED=false uv run --locked python run.py`. Open <http://127.0.0.1:8080>. Set a unique admin key before using uploads.
+3. Generate a temporary query key in a second terminal. Start one worker because embedded Qdrant locks its database directory. Use the same shell environment for the client example below, or supply the same key to your client through a secret manager.
+
+```bash
+export QUERY_API_KEY="$(openssl rand -hex 32)"
+LLM_PROVIDER=ollama VECTOR_BACKEND=qdrant WEB_ENABLED=false HF_HUB_OFFLINE=1 \
+  uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8080 --workers 1
+```
+
+Open <http://127.0.0.1:8080> and enter the query key in the password field. The page keeps it in memory. For uploads, set a distinct `ADMIN_API_KEY` before startup. Missing or placeholder keys disable their respective operations. The server rejects identical nonempty keys. Restart to rotate keys. These shared keys grant access to the whole KB. For network deployment, use HTTPS, identity-based authorization, rate limits and request-size limits at the edge. See the [OWASP REST security guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html).
 
 The local path needs no provider accounts. To run the model tests after caching MiniLM and starting Ollama:
 
@@ -104,23 +112,38 @@ Set `GRADING_ENABLED=false` to skip KB grading or `REWRITE_ENABLED=false` to ski
 
 Groq is opt-in and receives prompts and evidence. Tavily is disabled by default. With `WEB_ENABLED=true` and a Tavily key, only the two approved questions in `app/rag/policy.py` can trigger fixed public search phrases. Vendor calls can incur charges. The upload handler checks file size after multipart parsing, so enforce a request limit at the proxy before deployment.
 
+### HTTP API
+
+The generated schema is available at `/openapi.json` and interactive documentation at `/docs`.
+
 | Endpoint | Behavior |
 | --- | --- |
-| `GET /api/health` | Reports that the process is running. Provider connectivity is unchecked. |
-| `POST /api/chat` | Returns the answer, source, execution steps, citations and final query. |
-| `POST /api/ingest` | Accepts PDF, TXT, Markdown or DOCX uploads with an `X-Admin-Key` header. |
+| `GET /health` | Public liveness check. The process can answer HTTP requests. |
+| `GET /ready` | Public readiness check. Returns 200 on success or 503 while unavailable. |
+| `POST /query` | Requires `X-API-Key`. Accepts only a question with 2–3000 characters after trimming. Returns the answer, source, trace ID, steps, citations and final query. |
+| `POST /api/ingest` | Requires `X-Admin-Key`. Accepts PDF, TXT, Markdown or DOCX uploads. |
+
+`/api/health` and `/api/chat` are aliases. Existing chat clients must also supply the query key.
 
 ```bash
-curl -X POST http://127.0.0.1:8080/api/chat \
+curl http://127.0.0.1:8080/ready
+curl -X POST http://127.0.0.1:8080/query \
+  -H "X-API-Key: $QUERY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"question":"How do I connect to the company VPN?"}'
 ```
+
+Readiness checks the query key configuration, SQLite write lock, Ollama model details and a local search for at least one visible KB chunk. A cold MiniLM load can exceed the three-second wait. Callers share the pending check and its result for five seconds after completion. Ollama does not generate text during the probe. Remote inference and retrieval integrations report `configured` because probes skip remote calls. Langfuse is optional.
+
+Each response includes `X-Trace-ID`. API errors carry `code`, `message` and `trace_id`. A 401 indicates an invalid or missing key. Fix the payload on 422. A 429 includes `Retry-After` when all query slots are in use. A 503 signals unavailability, a 504 indicates a timeout and a 500 indicates an unexpected failure. Insufficient evidence is a successful 200 response with `source_used=insufficient_evidence`.
+
+`MAX_CONCURRENT_QUERIES` limits active queries per process (default 2, range 1–4). This limit is shared between both query paths and is separate from the four background worker slots. Authentication, validation and capacity rejections do not run the graph or enter the query audit table. Admitted queries record status, elapsed milliseconds before the audit write and the trace ID. Failed queries omit the question and exception details. A failed audit write blocks a successful answer with 503 and preserves any earlier query error.
 
 The UI shows execution steps after the request finishes. Each citation links a model-selected label to a passage supplied to the model. A valid label does not establish that every claim is supported.
 
 ### Optional Langfuse tracing
 
-Each successful `POST /api/chat` returns a random 32-character `trace_id`. Use it to find the matching row in SQLite's `query_audit` table. On startup the app adds a nullable column to older tables and preserves existing records. IDs are generated locally even when tracing is disabled.
+Each successful `POST /query` returns a random 32-character `trace_id`. Use it to find the matching row in SQLite's `query_audit` table. On startup the app adds a nullable column to older tables and preserves existing records. IDs are generated locally even when tracing is disabled.
 
 Leave `LANGFUSE_ENABLED=false` for local use. No account or telemetry connection is needed. To try the [free Hobby plan](https://langfuse.com/pricing) with fictional data, set these variables in the server environment before starting the app. Keep keys out of source control.
 

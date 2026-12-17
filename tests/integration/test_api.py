@@ -102,3 +102,87 @@ def test_openapi_contract(api):
         assert query["responses"][status]["content"]["application/json"]["schema"]["$ref"].endswith(
             name
         )
+
+
+def test_liveness_independent_of_readiness(api, monkeypatch):
+    client, _ = api
+    probe = Mock(return_value=False)
+    monkeypatch.setattr(app.state.readiness, "ready", probe)
+    for path in ("/health", "/api/health"):
+        assert client.get(path).json()["status"] == "ok"
+    probe.assert_not_called()
+    response = client.get("/ready")
+    assert response.status_code == 503
+    assert response.json()["code"] == "unavailable"
+    probe.return_value = True
+    assert client.get("/ready").json() == {
+        "status": "ready",
+        "retrieval": "checked",
+        "inference": "checked",
+    }
+
+
+def test_capacity_is_shared_and_recovers_after_timeout(api, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import BoundedSemaphore, Event
+
+    from app.core.exceptions import ProviderTimeout
+
+    client, model = api
+    started, release = Event(), Event()
+    monkeypatch.setattr(app.state, "query_slots", BoundedSemaphore(1))
+
+    def wait(*args, **kwargs):
+        started.set()
+        assert release.wait(5)
+        raise ProviderTimeout("private")
+
+    model.side_effect = wait
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        first = pool.submit(client.post, "/query", headers=HEADERS, json=BODY)
+        try:
+            assert started.wait(5)
+            busy = client.post("/api/chat", headers=HEADERS, json=BODY)
+            assert busy.status_code == 429
+            assert busy.headers["Retry-After"] == "1"
+            assert model.call_count == 1
+            assert client.get("/health").status_code == 200
+        finally:
+            release.set()
+        failure = first.result()
+        assert failure.status_code == 504
+    model.side_effect = None
+    assert client.post("/query", headers=HEADERS, json=BODY).status_code == 200
+    import sqlite3
+    from contextlib import closing
+
+    with closing(sqlite3.connect(audit.settings.audit_db_path)) as db:
+        rows = db.execute(
+            "SELECT trace_id,question,http_status,latency_ms FROM query_audit ORDER BY id"
+        ).fetchall()
+    assert len(rows) == 2
+    assert rows[0][:3] == (failure.json()["trace_id"], "", 504)
+    assert rows[1][1:3] == ("VPN?", 200)
+    assert all(row[3] >= 0 for row in rows)
+
+
+def test_audit_failure_blocks_success_and_preserves_timeout(api, monkeypatch):
+    import sqlite3
+
+    from app.core.exceptions import ProviderTimeout
+
+    client, model = api
+    monkeypatch.setattr(
+        routes, "write_audit", Mock(side_effect=sqlite3.OperationalError("private"))
+    )
+    result = client.post("/query", headers=HEADERS, json=BODY)
+    assert result.status_code == 503
+    assert "private" not in result.text
+    model.side_effect = ProviderTimeout("private")
+    assert client.post("/query", headers=HEADERS, json=BODY).status_code == 504
+
+
+@pytest.mark.parametrize("limit", [0, 5])
+def test_validate_capacity(limit):
+    with pytest.raises(ValidationError):
+        Settings(max_concurrent_queries=limit)

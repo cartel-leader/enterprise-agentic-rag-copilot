@@ -73,3 +73,19 @@ The graph state contains private questions, evidence and generated text. Create 
 Generate the trace ID locally so callers can match a successful response to SQLite even when export is disabled. Copy the request context into each worker and reset it when the observation ends. A worker can finish after the caller times out. Its generation still belongs to the original request.
 
 Keep export off by default and isolate the SDK from other OpenTelemetry instrumentation. A tracing failure can lose diagnostic information but should never trigger a model retry or replace a query error. Check the exported span hierarchy and privacy boundary in memory to keep tests independent of hosted services.
+
+## 014 — Keep the query contract separate from graph state
+
+Expose a typed answer and citations through FastAPI. Graph state also contains raw evidence, attempted queries and internal bookkeeping. Explicit response fields prevent a new internal field from silently becoming part of the public contract. Generate the trace ID before validation so failures can be correlated even when the graph never starts. Send stable error codes without echoing rejected input or upstream error details.
+
+Both query paths require the same reader key. Uploads require an independent writer key. The shared-key design keeps local use simple but cannot identify individual callers or enforce document permissions. Keep the app on loopback until deployment provides the appropriate identity and network controls.
+
+## 015 — Distinguish liveness, readiness and capacity
+
+A model outage should not trigger an API restart. Liveness answers without touching dependencies. Readiness checks the local model metadata, exercises retrieval against visible chunks and tests an audit database write lock. The first search may load MiniLM. Share one pending check and cache the outcome for five seconds to limit probe work. This delays detection and recovery by up to the cache interval. For optional remote services, report configuration only to avoid spending quota.
+
+Admit two concurrent queries per process by default on the 8 GB development machine. Tune this starting limit with load tests. Reject excess work with 429. Keep the separate four-worker bound because a timed-out background call may outlive its query. Use one API process for embedded Qdrant.
+
+## 016 — Require an audit record for successful answers
+
+An admitted query records its trace ID, status and time spent preparing the response. Keep successful questions in the existing local audit table. Omit questions and raw exceptions for failed queries. Older rows keep unknown status and latency as NULL. If a successful answer cannot be audited, return 503. If the query already failed, preserve that failure. This policy makes SQLite a required dependency. Optional observability exports remain best effort.

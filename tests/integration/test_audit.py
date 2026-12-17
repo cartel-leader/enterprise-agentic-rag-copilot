@@ -42,3 +42,18 @@ def test_upgrade_preserves_legacy_rows(local_settings, monkeypatch):
             ("Hi", None),
             ("Hello", "a" * 32),
         ]
+
+
+def test_probe_does_not_create_missing_database(local_settings, monkeypatch):
+    from pathlib import Path
+
+    import pytest
+
+    monkeypatch.setattr(audit, "settings", local_settings)
+    with pytest.raises(sqlite3.OperationalError):
+        audit.check_database()
+    assert not Path(local_settings.audit_db_path).exists()
+    audit.init_db()
+    audit.check_database()
+    with closing(sqlite3.connect(local_settings.audit_db_path)) as db:
+        assert db.execute("SELECT COUNT(*) FROM query_audit").fetchone() == (0,)

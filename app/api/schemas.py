@@ -46,3 +46,9 @@ class ApiError(BaseModel):
     code: str
     message: str
     trace_id: TraceId
+
+
+class Ready(BaseModel):
+    status: Literal["ready"]
+    retrieval: Literal["checked", "configured"]
+    inference: Literal["checked", "configured"]

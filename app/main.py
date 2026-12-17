@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from threading import BoundedSemaphore
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
@@ -11,18 +12,22 @@ from app.core import observability
 from app.core.config import BASE_DIR, get_settings
 from app.core.logging import configure_logging
 from app.services.audit import init_db
+from app.services.readiness import Readiness
 
 configure_logging()
 settings = get_settings()
-init_db()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    init_db()
+    app.state.query_slots = BoundedSemaphore(settings.max_concurrent_queries)
+    app.state.readiness = Readiness()
     observability.get_client()
     try:
         yield
     finally:
+        app.state.readiness.close()
         observability.flush()
 
 
