@@ -2,22 +2,25 @@
 
 A FastAPI app that answers IT support questions using a fictional company handbook and service desk runbook. Try asking where to install the VPN client or when a ticket qualifies as P1.
 
-LangGraph routes greetings directly to Groq. For support questions, the app searches an embedded Qdrant collection using local MiniLM embeddings. A model grades the retrieved text before deciding whether to use it or search the web through Tavily.
+LangGraph routes greetings to a direct answer. For IT questions it searches the private KB with MiniLM and Qdrant, then asks Ollama to grade the evidence. Weak results get one private query rewrite by default. The app abstains when it cannot return a valid citation.
 
 ```mermaid
 flowchart TD
     Q[Question] --> R{Route}
     R -->|Greeting| D[Direct answer]
-    R -->|IT support| K[Retrieve private documents]
+    R -->|Support| K[Rank private chunks]
     K --> G{Enough evidence?}
-    G -->|Yes| A[KB answer]
-    G -->|No| W[Search the web]
-    W --> H{Enough evidence?}
-    H -->|Yes| B[Web answer]
-    H -->|No| T{Retries left?}
-    T -->|Yes| X[Rewrite original question]
-    X --> K
-    T -->|No| I[Abstain]
+    G -->|Yes| A[Generate with passage labels]
+    G -->|No| T{New rewrite within budget?}
+    T -->|Yes| K
+    T -->|No| W{Web enabled and question approved?}
+    W -->|No| I[Abstain]
+    W -->|Yes| H{Public search and grade}
+    H -->|Good| A
+    H -->|Weak| I
+    A --> V{Valid citations?}
+    V -->|Yes| B[Answer with selected sources]
+    V -->|No| I
 ```
 
 ## Run the tests locally
@@ -77,15 +80,21 @@ Run the same import again after editing a file. The CLI reads supported files di
 
 `VECTOR_BACKEND=pinecone` requires a key and a compatible index. Model and revision tags apply to the entire index across namespaces. Legacy untagged indexes are rejected and left untouched. Remote creation and CLI imports additionally require the CLI flag `--allow-remote` and may incur charges. Stay with Qdrant for free local use. `INDEX_TIMEOUT_SECONDS` sets the Pinecone readiness budget.
 
-## Live demo
+## Local chat
 
-Use fictional documents only. Groq receives questions and context. Weak retrieval can send a question to Tavily. SQLite stores the question and execution steps locally. Keep the server on localhost. The query endpoint has no authentication. The upload handler enforces MAX_UPLOAD_MB after multipart parsing. Configure a request size limit at the proxy before exposing the app.
+1. Provision and import the sample KB as above. Keep the API on localhost. Queries are unauthenticated and SQLite stores questions and the execution trace.
+2. Install Ollama and download the local model once with `ollama pull llama3.2:3b`. Start the server with `OLLAMA_NO_CLOUD=1 ollama serve` if it is not running.
+3. In another terminal run `LLM_PROVIDER=ollama VECTOR_BACKEND=qdrant WEB_ENABLED=false uv run --locked python run.py`. Open <http://127.0.0.1:8080>. Set a unique admin key before using uploads.
 
-The live demo needs provider accounts. Check free quotas and disable billing before use. Skip this section if free access is unavailable.
+The local path needs no provider accounts. To run the model tests after caching MiniLM and starting Ollama:
 
-1. Copy `.env.example` to `.env` only if you do not already have one. Replace the API key placeholders, set a unique admin key for uploads and keep the Qdrant backend.
-2. Follow the local provisioning and import steps above if you have not already done so.
-3. Start the development server with `uv run --locked python run.py` and open <http://127.0.0.1:8080>.
+```bash
+HF_HUB_OFFLINE=1 TEST_MINILM=1 TEST_OLLAMA=1 uv run --locked --offline pytest -q
+```
+
+Set `GRADING_ENABLED=false` to skip KB grading or `REWRITE_ENABLED=false` to skip rewrites. Empty results still require recovery or abstention. `MAX_RETRIES` limits rewrites. `LLM_RETRIES` separately limits provider retries. `QUERY_TIMEOUT_SECONDS` bounds how long the caller waits. An in-flight operation can finish in the background. Capacity is limited to four outstanding operations per process.
+
+Groq is opt-in and receives prompts and evidence. Tavily is disabled by default. With `WEB_ENABLED=true` and a Tavily key, only the two approved questions in `app/rag/policy.py` can trigger fixed public search phrases. Vendor calls can incur charges. The upload handler checks file size after multipart parsing, so enforce a request limit at the proxy before deployment.
 
 | Endpoint | Behavior |
 | --- | --- |
@@ -99,11 +108,11 @@ curl -X POST http://127.0.0.1:8080/api/chat \
   -d '{"question":"How do I connect to the company VPN?"}'
 ```
 
-The UI shows execution steps after the request finishes. Citations list candidate sources. Individual claims are not checked against those sources.
+The UI shows execution steps after the request finishes. Each citation links a model-selected label to a passage supplied to the model. A valid label does not establish that every claim is supported.
 
 ### Docker
 
-The same live-demo limitations apply. Use unquoted values in the Docker env file. The example mounts the project data directory. Keep the same absolute path inside the container because the manifest uses it to identify the store. Stop the host app first.
+This container runs the API. Local inference requires Ollama on the same loopback interface. The container cannot reach a host Ollama server through its own localhost. Use the native setup above for local chat. Use unquoted values in the Docker env file. The example mounts the project data directory. Keep the same absolute path inside the container because the manifest uses it to identify the store. Stop the host app first.
 
 ```bash
 docker build -t it-support-rag .

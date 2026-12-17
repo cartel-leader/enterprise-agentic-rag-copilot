@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     chunk_overlap: int = Field(120, ge=0)
     chunk_strategy: Literal["recursive", "section"] = "recursive"
     top_k: int = Field(4, ge=1, le=50)
+    grading_enabled: bool = True
+    rewrite_enabled: bool = True
+    web_enabled: bool = False
+    query_timeout_seconds: int = Field(120, ge=1, le=600)
     max_retries: int = Field(1, ge=0, le=3)
     admin_api_key: str = ""
     max_upload_mb: int = Field(10, ge=1, le=50)

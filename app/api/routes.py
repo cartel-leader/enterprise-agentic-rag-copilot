@@ -7,7 +7,13 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import get_settings
-from app.core.exceptions import IngestionError, VectorStoreError
+from app.core.exceptions import (
+    IngestionError,
+    ProviderError,
+    ProviderTimeout,
+    VectorStoreError,
+    VectorStoreTimeoutError,
+)
 from app.rag.workflow import ask
 from app.services.audit import write_audit
 from app.services.indexing import Indexer
@@ -40,8 +46,12 @@ def chat(payload: ChatRequest):
             "rewritten_query": result.get("current_query", payload.question),
         }
 
+    except (ProviderTimeout, VectorStoreTimeoutError) as exc:
+        raise HTTPException(status_code=504, detail="Query timed out") from exc
+    except (ProviderError, VectorStoreError) as exc:
+        raise HTTPException(status_code=503, detail="Query dependency unavailable") from exc
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(status_code=500, detail="Query failed") from exc
 
 
 @router.post("/ingest")

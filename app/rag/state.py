@@ -1,8 +1,9 @@
 from typing import Literal
 
-from langchain_core.documents import Document
 from pydantic import BaseModel, Field
 from typing_extensions import TypedDict
+
+from app.rag.retrieval import Evidence
 
 
 class RouteDecision(BaseModel):
@@ -27,16 +28,23 @@ class ModelCall(TypedDict):
     outcome: str
 
 
-class AgentState(TypedDict):
+class GroundedAnswer(BaseModel):
+    evidence_ids: list[str] = Field(description="Passage labels supporting the answer, e.g. E2")
+    answer: str = Field(min_length=1)
+
+
+class AgentState(TypedDict, total=False):
     question: str
+    route: Literal["direct", "kb"]
     current_query: str
-    kb_docs: list[Document]
-    web_results: str
-    kb_grade: str
-    web_grade: str
+    rewrite_accepted: bool
+    attempted: list[str]
+    evidence: list[Evidence]
+    grade: Literal["good", "weak", "skipped"]
     answer: str
-    source_used: str
+    source_used: Literal["private_kb", "web_search", "direct", "insufficient_evidence"]
     retry_count: int
     trace: list[str]
     citations: list[dict]
     model_calls: list[ModelCall]
+    deadline: float

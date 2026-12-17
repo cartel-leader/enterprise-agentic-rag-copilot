@@ -47,3 +47,13 @@ SQLite and the vector store cannot commit together. Before an upsert, record whi
 The graph used to construct a Groq client directly. It now accepts an inference service so the same nodes can run against Ollama, Groq or a test double. The default uses llama3.2:3b on loopback. Start Ollama with `OLLAMA_NO_CLOUD=1 ollama serve` for local testing. Groq requires explicit selection and a key. A local failure never switches providers. Web search is a separate integration.
 
 Ollama accepts a schema and Groq uses JSON mode. Validate both with the same Pydantic model before routing. Each node shares one retry budget across transient failures and invalid output. Disable nested SDK retries to keep the call count predictable. A retrieval rewrite has its own budget because it changes the search query. Record token counts per attempt when available and leave missing counts unknown.
+
+## 011 — Keep private retries local
+
+**When can a question trigger web search?** Only after private retrieval fails and a rewrite is exhausted or rejected. Web search must be enabled and the original question must match an approved public question. Only a fixed search phrase leaves the app.
+
+**Why keep a score and a grade?** A score ranks similar passages. The grade asks whether those passages actually contain an answer.
+
+**Why use short evidence labels?** A small model can select E1 more easily than copy a UUID. Resolve labels against the current passages and return the original IDs. Empty or unknown labels cause abstention. Checking whether a claim follows from a passage is a separate evaluation.
+
+**What happens on timeout?** Return a timeout error. An outstanding call may still finish, so limit concurrent calls and keep failed dependencies separate from weak evidence.

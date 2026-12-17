@@ -24,6 +24,9 @@ class ManagedPinecone:
     def similarity_search(self, query, k):
         return self.store.similarity_search(query, k=k)
 
+    def similarity_search_with_score(self, query, k):
+        return self.store.similarity_search_with_score(query, k=k)
+
     def existing_ids(self, ids: list[str]) -> set[str]:
         found = set()
         for i in range(0, len(ids), 500):

@@ -64,15 +64,20 @@ def get_vectorstore():
         return _store()
 
 
-def get_retriever():
+def scored_search(query: str):
     store = get_vectorstore()
     k = get_settings().top_k
     manifest = Manifest(get_settings())
 
-    def search(query: str):
-        with index_lock:
-            hidden = manifest.hidden_ids()
-            docs = store.similarity_search(query, k=k + len(hidden))
-            return [doc for doc in docs if doc.metadata.get("chunk_id", doc.id) not in hidden][:k]
+    with index_lock:
+        hidden = manifest.hidden_ids()
+        hits = store.similarity_search_with_score(query, k=k + len(hidden))
+        return [
+            (doc, score)
+            for doc, score in hits
+            if doc.metadata.get("chunk_id", doc.id) not in hidden
+        ][:k]
 
-    return RunnableLambda(search)
+
+def get_retriever():
+    return RunnableLambda(lambda query: [doc for doc, _ in scored_search(query)])

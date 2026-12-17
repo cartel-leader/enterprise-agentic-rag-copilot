@@ -46,3 +46,26 @@ def embeddings():
             return [self.embed_query(text) for text in texts]
 
     return TopicEmbeddings()
+
+
+@pytest.fixture
+def scenario(offline_settings, block_network):
+    """Queue model replies and KB results without starting external clients."""
+    from unittest.mock import Mock
+
+    from app.rag.providers import Inference, Reply
+    from app.rag.workflow import build_graph
+
+    def run(replies, searches=(), *, question="VPN setup?", web=None, **options):
+        config = offline_settings.model_copy(update=options)
+        fake = Mock()
+        fake.complete.side_effect = [Reply(x) if isinstance(x, str) else x for x in replies]
+        retrieve = Mock(side_effect=searches)
+        search = Mock(return_value=web)
+        graph = build_graph(
+            Inference(config, fake), settings=config, retriever=retrieve, web_search=search
+        )
+        result = graph.invoke({"question": question})
+        return result, retrieve, search
+
+    return run

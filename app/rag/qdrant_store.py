@@ -86,14 +86,22 @@ class QdrantStore:
                 )
 
     def similarity_search(self, query: str, k: int) -> list[Document]:
+        return [doc for doc, _ in self.similarity_search_with_score(query, k)]
+
+    def similarity_search_with_score(self, query: str, k: int) -> list[tuple[Document, float]]:
         vector = self.embeddings.embed_query(query)
         with self.lock:
             hits = self.client.query_points(
                 self.name, query=vector, limit=k, with_payload=True
             ).points
         return [
-            Document(
-                id=str(hit.id), page_content=hit.payload["text"], metadata=hit.payload["metadata"]
+            (
+                Document(
+                    id=str(hit.id),
+                    page_content=hit.payload["text"],
+                    metadata=hit.payload["metadata"],
+                ),
+                float(hit.score),
             )
             for hit in hits
         ]
