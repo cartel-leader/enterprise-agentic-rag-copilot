@@ -1,0 +1,57 @@
+name: RAG checks and delivery
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rag-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.17"
+          python-version: "3.11"
+          enable-cache: false
+      - name: Check dependency exports, lint, development replay and tests
+        run: bash ci/check.sh
+
+  image:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and smoke-test the CPU image
+        run: bash ci/image.sh
+      - name: Package the tested build inputs
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git archive --format=tar.gz -o rag-build.tar.gz HEAD -- Dockerfile .dockerignore compose.yaml requirements.txt app scripts/bootstrap.py scripts/ingest.py scripts/provision_index.py static templates data/sample_kb
+          sha256sum rag-build.tar.gz > rag-build.tar.gz.sha256
+      - name: Deliver a short-lived build bundle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rag-build-${{ github.sha }}
+          path: |
+            rag-build.tar.gz
+            rag-build.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 1

@@ -58,6 +58,21 @@ Tests marked `live` use local models only. Once the pinned MiniLM snapshot is ca
 HF_HUB_OFFLINE=1 TEST_MINILM=1 uv run --locked pytest -q
 ```
 
+## Continuous integration and delivery
+
+[GitHub Actions](.github/workflows/ci.yml) checks pull requests to main, pushes to main and manual runs. Run the same checks locally with Python 3.11, uv 0.13.17 and Docker Compose v2. The first run downloads dependencies and the base image. No model server or provider key is required.
+
+```bash
+bash ci/check.sh
+bash ci/image.sh
+```
+
+1. Check the lock and both exports, lint, formatting, dataset, [development replay](evals/regression.py) and offline tests. Combined statement and branch coverage across app and evals must reach 80%.
+2. After checks pass, build the CPU image and run isolated smoke tests for user permissions, packaged content, health and authentication.
+3. On successful main pushes, download the build inputs and SHA-256 checksum from the run summary within one day. Verify with `shasum -a 256 -c rag-build.tar.gz.sha256` before extracting. The workflow delivers source for rebuilding the tested image. Deployment remains manual.
+
+The replay uses 60 development cases and saved dense rankings and sentence selections from the experimental extraction pipeline. It reruns lexical ranking, fusion, evidence checks and scoring. The gates require at least 97.7272% Recall@4, 96.9696% citation fact recall, 10/14 correct refusals, zero false refusals across 44 answerable cases and 60/60 correct routes. Changes to recorded answers or citations also fail. Review per-case changes before replacing the fixture. A passing replay says nothing about fresh model output or holdout performance.
+
 ## Check the evaluation dataset
 
 The [Aurevix evaluation set](evals/README.md) contains 60 development and 40 held-out cases. The 114 labeled evidence spans point to exact passages in the sample guides. These are synthetic, source-checked cases.

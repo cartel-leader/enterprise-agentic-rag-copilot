@@ -139,3 +139,11 @@ The earlier model judge and assisted review disagreed on 20 of 44 candidate deci
 ## 027 — Keep extraction and unit checks experimental
 
 On fixed development rankings, selecting source sentences improved citation coverage. The model still combined a cause with the wrong remedy and selected update frequency for a resolution question. An extra Boolean check rejected all proposed answers. The lightweight units rule improved refusal recall but cannot verify the requested meaning. Preserve the existing serving configuration until an end-to-end candidate run justifies a change.
+
+## 028 — Replay development decisions in CI
+
+Keep dense top-ten positions, sentence picks and expected output digests in a versioned fixture. Recompute BM25, fusion and downstream checks against the frozen corpus. Validate case membership and denominators so dropping a hard case cannot improve the score. Live local model tests remain separate. Reserve the holdout for a frozen configuration.
+
+## 029 — Deliver tested build inputs
+
+Run the Docker job only after the offline gates pass. Use a read-only GitHub token and publish a one-day archive with a checksum on main pushes. This avoids storing large model images and keeps deployment credentials out of CI. The checksum detects transfer errors and does not authenticate the publisher.
