@@ -34,3 +34,6 @@ data/qdrant/
 
 PROJECT_CONTEXT.md
 data/ingestion.db*
+
+# Personal interview notes and resume drafts
+/career/

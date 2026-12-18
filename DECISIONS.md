@@ -147,3 +147,9 @@ Keep dense top-ten positions, sentence picks and expected output digests in a ve
 ## 029 — Deliver tested build inputs
 
 Run the Docker job only after the offline gates pass. Use a read-only GitHub token and publish a one-day archive with a checksum on main pushes. This avoids storing large model images and keeps deployment credentials out of CI. The checksum detects transfer errors and does not authenticate the publisher.
+
+## 030 — Publish separate comparisons with executable tables
+
+A first-search result with 900-character chunks, an end-to-end candidate with 450-character chunks and a sentence-selection replay answer different questions. Keep the ranking, timing and fixed-evidence comparisons separate. Show paired retrieval changes and both refusal counts so that a high average cannot hide a lost case or a policy that declines every question.
+
+Render the README tables from the committed development aggregates and check the rendered text in the offline suite. A change in cohort size or failed cases requires reviewing the comparison. This adds a maintenance step when the dataset changes. Matching tables establish consistency with the saved reports. Estimating generalization still requires freezing the system and evaluating a separate split.
