@@ -100,7 +100,7 @@ def test_offline_end_to_end_scoring_and_grade_cache(
         assert all(cases[0].reference not in c.args[0] for c in model.complete.call_args_list)
         evaluator = ScriptedModel(
             [
-                '{"claims":[{"claim":"14","supported_by":[1]},{"claim":"other","supported_by":[]}]}',
+                '{"supported_by":[[1]]}',
                 '{"relevant":true,"correct":false}',
             ]
         )
@@ -111,7 +111,7 @@ def test_offline_end_to_end_scoring_and_grade_cache(
         assert "reference" not in evaluator.complete.call_args_list[0].args[0]
         assert cases[0].reference in evaluator.complete.call_args_list[1].args[0]
         scores = judged["records"][0]["scores"]
-        assert scores["faithfulness"] == 0.5 and scores["citation_precision"] == 1
+        assert scores["faithfulness"] == 1 and scores["citation_precision"] == 1
         assert scores["answer_correctness"] == 0 and scores["answer_relevance"] == 1
         assert judged["overall"]["judge_usage"]["attempts"] == 2
         assert judged["overall"]["model_usage"] == first["overall"]["model_usage"]
@@ -120,7 +120,7 @@ def test_offline_end_to_end_scoring_and_grade_cache(
 
 def test_bad_judge_is_missing_not_a_zero():
     llm = Mock()
-    support = judge.Support(claims=[judge.Claim(claim="14", supported_by=[9])])
+    support = judge.Support(supported_by=[[9]])
     llm.invoke.side_effect = [(support, []), InvalidModelOutput("hidden")]
     row = dict(searches=[[{"id": "a"}]], answer="14", citations=["a"])
     grade = judge.grade(load_cases()[0], row, {"a": Mock(page_content="one")}, llm)
@@ -152,3 +152,18 @@ def test_evaluation_isolates_local_settings(monkeypatch, tmp_path):
         assert str(cfg.qdrant_path) == str(tmp_path / "vectors")
     finally:
         run.get_settings.cache_clear()
+
+
+def test_judge_cannot_invent_answer_sentences():
+    llm = Mock()
+    row = dict(searches=[[{"id": "a"}]], answer="14 characters. Extra claim.", citations=["a"])
+    docs = {"a": Mock(page_content="14 characters")}
+    quality = judge.AnswerGrade(relevant=True, correct=False)
+    llm.invoke.side_effect = [(judge.Support(supported_by=[[1], [], [1]]), []), (quality, [])]
+    grade = judge.grade(load_cases()[0], row, docs, llm)
+    assert grade["errors"] == {"support": "SentenceCountMismatch"}
+    assert "faithfulness" not in grade["scores"]
+    llm.invoke.side_effect = [(judge.Support(supported_by=[[1], []]), []), (quality, [])]
+    grade = judge.grade(load_cases()[0], row, docs, llm)
+    assert grade["scores"]["faithfulness"] == 0.5
+    assert [c["claim"] for c in grade["claims"]] == ["14 characters.", "Extra claim."]
