@@ -1,0 +1,4 @@
+# The frozen corpus uses byte-level hashes and source character offsets.
+data/sample_kb/*.md text eol=lf
+evals/*.json text eol=lf
+evals/*.jsonl text eol=lf

@@ -16,3 +16,4 @@
 !data/sample_kb/remote_access.md
 !data/sample_kb/service_runbook.md
 !data/sample_kb/storage_recovery.md
+scripts/validate_dataset.py

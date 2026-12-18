@@ -1,6 +1,6 @@
 # Enterprise IT Support Agentic RAG Copilot
 
-A FastAPI app that answers IT support questions using a fictional company handbook and service desk runbook. Try asking where to install the VPN client or when a ticket qualifies as P1.
+A FastAPI app that answers IT support questions using ten fictional Aurevix IT guides. Try asking where to install the VPN client or when a ticket qualifies as P1.
 
 LangGraph routes greetings to a direct answer. For IT questions it searches the private KB with MiniLM and Qdrant, then asks Ollama to grade the evidence. Weak results get one private query rewrite by default. The app abstains when it cannot return a valid citation.
 
@@ -57,6 +57,16 @@ Tests marked `live` use local models only. Once the pinned MiniLM snapshot is ca
 ```bash
 HF_HUB_OFFLINE=1 TEST_MINILM=1 uv run --locked pytest -q
 ```
+
+## Check the evaluation dataset
+
+The [Aurevix evaluation set](evals/README.md) contains 60 development and 40 held-out cases. The 114 labeled evidence spans point to exact passages in the sample guides. These are synthetic, source-checked cases pending independent human review.
+
+```bash
+uv run --locked --offline python -m scripts.validate_dataset --inspect-dev D035
+```
+
+This validates the data and shows how a development answer combines two sources. It does not measure RAG quality. Index only `data/sample_kb`. Keep evaluation files out of the retriever, model prompts and production image. Reimport the sample KB if your local store still contains only the original handbook and runbook.
 
 ## Try retrieval without a provider account
 

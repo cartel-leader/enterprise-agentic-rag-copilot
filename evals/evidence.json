@@ -1,0 +1,572 @@
+{
+  "change_control.notice_period": {
+    "source": "change_control.md",
+    "section": "Routine maintenance",
+    "quote": "Submit a routine maintenance request at least two business days before the proposed window."
+  },
+  "change_control.approval": {
+    "source": "change_control.md",
+    "section": "Routine maintenance",
+    "quote": "Routine maintenance requires approval from the affected service lead and a recorded rollback plan."
+  },
+  "change_control.window": {
+    "source": "change_control.md",
+    "section": "Routine maintenance",
+    "quote": "Routine maintenance may begin on Wednesdays between 18:00 and 20:00 UTC."
+  },
+  "change_control.notice_fields": {
+    "source": "change_control.md",
+    "section": "Routine maintenance",
+    "quote": "Record the change ID, affected service and planned start time in the maintenance notice."
+  },
+  "change_control.emergency_approval": {
+    "source": "change_control.md",
+    "section": "Emergency changes",
+    "quote": "Emergency changes require approval from the on-call change manager before implementation."
+  },
+  "change_control.emergency_review": {
+    "source": "change_control.md",
+    "section": "Emergency changes",
+    "quote": "Attach an emergency review to the change record within one business day after implementation."
+  },
+  "change_control.freeze": {
+    "source": "change_control.md",
+    "section": "Emergency changes",
+    "quote": "During a release freeze, only approved emergency changes may proceed."
+  },
+  "change_control.rollback": {
+    "source": "change_control.md",
+    "section": "Recovery and closure",
+    "quote": "If post-change validation fails, execute the recorded rollback plan and notify the change manager."
+  },
+  "change_control.rollback_record": {
+    "source": "change_control.md",
+    "section": "Recovery and closure",
+    "quote": "After rollback, attach validation results and the restoration timestamp to the change record."
+  },
+  "change_control.closure": {
+    "source": "change_control.md",
+    "section": "Recovery and closure",
+    "quote": "The change owner must save the signed closure report in the project workspace."
+  },
+  "collaboration.guest_form": {
+    "source": "collaboration.md",
+    "section": "External guests",
+    "quote": "To invite an external guest, the workspace owner must record a business sponsor and submit form GUEST-6."
+  },
+  "collaboration.guest_expiry": {
+    "source": "collaboration.md",
+    "section": "External guests",
+    "quote": "Guest membership expires after 14 calendar days unless the sponsor renews it."
+  },
+  "collaboration.guest_limits": {
+    "source": "collaboration.md",
+    "section": "External guests",
+    "quote": "External guests can read shared project pages but cannot export the member directory."
+  },
+  "collaboration.restricted": {
+    "source": "collaboration.md",
+    "section": "External guests",
+    "quote": "Restricted workspaces do not allow external guests, even with sponsor approval."
+  },
+  "collaboration.workspace_id": {
+    "source": "collaboration.md",
+    "section": "Ownership and records",
+    "quote": "Find the workspace ID under Workspace Settings > Overview."
+  },
+  "collaboration.succession": {
+    "source": "collaboration.md",
+    "section": "Ownership and records",
+    "quote": "The project lead assigns a replacement workspace owner before the current owner leaves."
+  },
+  "collaboration.recovery_log": {
+    "source": "collaboration.md",
+    "section": "Ownership and records",
+    "quote": "The workspace owner records the outcome of each team folder recovery in the project activity log."
+  },
+  "collaboration.export_location": {
+    "source": "collaboration.md",
+    "section": "Ownership and records",
+    "quote": "Workspace audit exports are delivered to the owner's VaultDrive folder."
+  },
+  "collaboration.recording_expiry": {
+    "source": "collaboration.md",
+    "section": "Meetings",
+    "quote": "Meeting recordings expire after 45 calendar days."
+  },
+  "collaboration.recording_extension": {
+    "source": "collaboration.md",
+    "section": "Meetings",
+    "quote": "Only the meeting organizer can extend a recording, and the request must arrive before expiry."
+  },
+  "collaboration.transcript": {
+    "source": "collaboration.md",
+    "section": "Meetings",
+    "quote": "Meeting transcripts are available to internal invitees through the meeting recap."
+  },
+  "company_handbook.remote_vpn": {
+    "source": "company_handbook.md",
+    "section": "VPN Access",
+    "quote": "Employees working outside the office must use the company VPN before accessing internal systems."
+  },
+  "company_handbook.vpn_install": {
+    "source": "company_handbook.md",
+    "section": "VPN Access",
+    "quote": "Install the NovaSecure VPN client from the internal Software Portal."
+  },
+  "company_handbook.vpn_login": {
+    "source": "company_handbook.md",
+    "section": "VPN Access",
+    "quote": "Sign in with your company email and password, complete MFA, and select the closest corporate gateway."
+  },
+  "company_handbook.vpn_retry": {
+    "source": "company_handbook.md",
+    "section": "VPN Access",
+    "quote": "If the connection fails, first confirm internet connectivity, restart the client, and try another corporate gateway."
+  },
+  "company_handbook.vpn_protection": {
+    "source": "company_handbook.md",
+    "section": "VPN Access",
+    "quote": "Do not disable endpoint security or firewall settings to make the VPN work."
+  },
+  "company_handbook.vpn_ticket": {
+    "source": "company_handbook.md",
+    "section": "VPN Access",
+    "quote": "If the problem remains, open an IT ticket with a screenshot of the error."
+  },
+  "company_handbook.password_length": {
+    "source": "company_handbook.md",
+    "section": "Password Reset Policy",
+    "quote": "Company passwords must be at least 14 characters."
+  },
+  "company_handbook.password_reset": {
+    "source": "company_handbook.md",
+    "section": "Password Reset Policy",
+    "quote": "Employees should use the self-service identity portal for normal password resets."
+  },
+  "company_handbook.login_lock": {
+    "source": "company_handbook.md",
+    "section": "Password Reset Policy",
+    "quote": "After five failed login attempts, the account may be temporarily locked."
+  },
+  "company_handbook.reset_escalation": {
+    "source": "company_handbook.md",
+    "section": "Password Reset Policy",
+    "quote": "If self-service recovery fails, contact IT Service Desk."
+  },
+  "company_handbook.secret_sharing": {
+    "source": "company_handbook.md",
+    "section": "Password Reset Policy",
+    "quote": "Employees must never share passwords or MFA codes with support personnel."
+  },
+  "company_handbook.mfa_scope": {
+    "source": "company_handbook.md",
+    "section": "Multi-Factor Authentication",
+    "quote": "MFA is mandatory for email, VPN, cloud administration, and other protected company systems."
+  },
+  "company_handbook.mfa_methods": {
+    "source": "company_handbook.md",
+    "section": "Multi-Factor Authentication",
+    "quote": "The approved methods are the company authenticator app and registered hardware security keys."
+  },
+  "company_handbook.sms_recovery": {
+    "source": "company_handbook.md",
+    "section": "Multi-Factor Authentication",
+    "quote": "SMS should only be used when explicitly enabled as a recovery method."
+  },
+  "company_handbook.software_approval": {
+    "source": "company_handbook.md",
+    "section": "Software Installation",
+    "quote": "Requests for software not listed in the portal require manager approval and IT security review."
+  },
+  "company_handbook.admin_rights": {
+    "source": "company_handbook.md",
+    "section": "Software Installation",
+    "quote": "Administrator access is not granted simply to install unapproved applications."
+  },
+  "company_handbook.loss_report": {
+    "source": "company_handbook.md",
+    "section": "Lost or Stolen Laptop",
+    "quote": "Immediately report a lost or stolen company laptop to the IT Service Desk and your manager."
+  },
+  "company_handbook.loss_details": {
+    "source": "company_handbook.md",
+    "section": "Lost or Stolen Laptop",
+    "quote": "Provide the device asset tag if available and the last known location."
+  },
+  "company_handbook.lock_wipe": {
+    "source": "company_handbook.md",
+    "section": "Lost or Stolen Laptop",
+    "quote": "IT will initiate device lock/wipe procedures and coordinate with Security."
+  },
+  "company_handbook.no_self_recovery": {
+    "source": "company_handbook.md",
+    "section": "Lost or Stolen Laptop",
+    "quote": "Do not attempt to remotely recover the device yourself."
+  },
+  "device_lifecycle.loan_form": {
+    "source": "device_lifecycle.md",
+    "section": "Loan devices",
+    "quote": "For a missing or failed company laptop, submit form HW-17 with the incident ticket number to request a loaner."
+  },
+  "device_lifecycle.loan_term": {
+    "source": "device_lifecycle.md",
+    "section": "Loan devices",
+    "quote": "Standard laptop loans last 10 business days from collection."
+  },
+  "device_lifecycle.loan_extension": {
+    "source": "device_lifecycle.md",
+    "section": "Loan devices",
+    "quote": "An extension requires manager approval before the original due date."
+  },
+  "device_lifecycle.loan_pickup": {
+    "source": "device_lifecycle.md",
+    "section": "Loan devices",
+    "quote": "Collect a loaner from the equipment counter with a company badge."
+  },
+  "device_lifecycle.return_items": {
+    "source": "device_lifecycle.md",
+    "section": "Returns",
+    "quote": "Return the laptop, charger and issued dock to the equipment counter."
+  },
+  "device_lifecycle.shipping": {
+    "source": "device_lifecycle.md",
+    "section": "Returns",
+    "quote": "Remote return kits use a prepaid carrier label issued by Asset Operations."
+  },
+  "device_lifecycle.receipt": {
+    "source": "device_lifecycle.md",
+    "section": "Returns",
+    "quote": "Keep the carrier receipt until Asset Operations confirms the return in the asset register."
+  },
+  "device_lifecycle.hw_71": {
+    "source": "device_lifecycle.md",
+    "section": "Hardware faults",
+    "quote": "Diagnostic code HW-71 means the battery failed its health check. Book a battery service visit."
+  },
+  "device_lifecycle.hw_17a": {
+    "source": "device_lifecycle.md",
+    "section": "Hardware faults",
+    "quote": "Diagnostic code HW-17A means the dock firmware is outdated. Run Dock Update from the Software Portal."
+  },
+  "device_lifecycle.unsafe": {
+    "source": "device_lifecycle.md",
+    "section": "Hardware faults",
+    "quote": "A device marked unsafe by the technician must remain at the repair counter."
+  },
+  "identity_recovery.phone_swap": {
+    "source": "identity_recovery.md",
+    "section": "Replacing an authenticator",
+    "quote": "When the old phone still works, add the new authenticator in Identity Center and complete a test sign-in before removing the old phone."
+  },
+  "identity_recovery.phone_loss": {
+    "source": "identity_recovery.md",
+    "section": "Replacing an authenticator",
+    "quote": "For a lost phone, call the IT Service Desk immediately and ask for the old authenticator registration to be revoked."
+  },
+  "identity_recovery.live_check": {
+    "source": "identity_recovery.md",
+    "section": "Replacing an authenticator",
+    "quote": "If no registered factor remains, book a live identity check with the Service Desk and bring a company photo badge."
+  },
+  "identity_recovery.pass_issue": {
+    "source": "identity_recovery.md",
+    "section": "Temporary access",
+    "quote": "After a successful live identity check, the desk can issue a Bridge Pass for MFA enrollment."
+  },
+  "identity_recovery.pass_expiry": {
+    "source": "identity_recovery.md",
+    "section": "Temporary access",
+    "quote": "A Bridge Pass expires after 20 minutes or its first successful use, whichever comes first."
+  },
+  "identity_recovery.pass_limits": {
+    "source": "identity_recovery.md",
+    "section": "Temporary access",
+    "quote": "The pass cannot open a mailbox or approve a privileged role request."
+  },
+  "identity_recovery.pass_reissue": {
+    "source": "identity_recovery.md",
+    "section": "Temporary access",
+    "quote": "An expired pass requires a new live identity check."
+  },
+  "identity_recovery.id_214": {
+    "source": "identity_recovery.md",
+    "section": "Sign-in diagnostics",
+    "quote": "ID-214 indicates that the authenticator clock is out of sync. Enable automatic date and time on the phone, then try one new code."
+  },
+  "identity_recovery.id_241": {
+    "source": "identity_recovery.md",
+    "section": "Sign-in diagnostics",
+    "quote": "ID-241 indicates a revoked authenticator. Re-enroll a verified device through Identity Center."
+  },
+  "identity_recovery.unsolicited": {
+    "source": "identity_recovery.md",
+    "section": "Sign-in diagnostics",
+    "quote": "If a sign-in approval arrives without a login attempt, deny it and report an unsolicited prompt to Security Operations."
+  },
+  "incident_response.page_p1": {
+    "source": "incident_response.md",
+    "section": "Paging and updates",
+    "quote": "For P1 incidents, page the incident commander immediately and open a Beacon incident room."
+  },
+  "incident_response.p1_updates": {
+    "source": "incident_response.md",
+    "section": "Paging and updates",
+    "quote": "The incident commander posts P1 updates every 15 minutes until service is restored."
+  },
+  "incident_response.p2_updates": {
+    "source": "incident_response.md",
+    "section": "Paging and updates",
+    "quote": "For P2 incidents, the duty engineer posts updates every 60 minutes in the affected team's support channel."
+  },
+  "incident_response.standard_queue": {
+    "source": "incident_response.md",
+    "section": "Paging and updates",
+    "quote": "P3 and P4 requests stay in the standard service desk queue."
+  },
+  "incident_response.phish_report": {
+    "source": "incident_response.md",
+    "section": "Security reporting",
+    "quote": "Report suspicious email using the Report Phish button. Preserve the original message for investigation."
+  },
+  "incident_response.credential_report": {
+    "source": "incident_response.md",
+    "section": "Security reporting",
+    "quote": "If you entered credentials on a suspicious page, call Security Operations immediately from a trusted device."
+  },
+  "incident_response.prompt_details": {
+    "source": "incident_response.md",
+    "section": "Security reporting",
+    "quote": "For unsolicited sign-in prompts, include the time, device type and approximate location in the security report."
+  },
+  "incident_response.device_alert": {
+    "source": "incident_response.md",
+    "section": "Security reporting",
+    "quote": "For missing company hardware, Security Operations requires the incident ticket number before it can link a device alert to the case."
+  },
+  "incident_response.handover_fields": {
+    "source": "incident_response.md",
+    "section": "Handover",
+    "quote": "An incident handover must name the incoming lead and the next update time in Beacon."
+  },
+  "incident_response.handover_owner": {
+    "source": "incident_response.md",
+    "section": "Handover",
+    "quote": "The outgoing lead retains responsibility until the incoming lead acknowledges the handover."
+  },
+  "network_printing.staff": {
+    "source": "network_printing.md",
+    "section": "Wireless access",
+    "quote": "Managed laptops join the StaffLink network using a device certificate."
+  },
+  "network_printing.visitors": {
+    "source": "network_printing.md",
+    "section": "Wireless access",
+    "quote": "Visitors use LobbyLink with a reception voucher valid for eight hours."
+  },
+  "network_printing.net_18": {
+    "source": "network_printing.md",
+    "section": "Wireless access",
+    "quote": "NET-18 means the StaffLink device certificate has expired. Request renewal through Device Center."
+  },
+  "network_printing.net_81": {
+    "source": "network_printing.md",
+    "section": "Wireless access",
+    "quote": "NET-81 means the wireless profile is missing. Install the StaffLink profile from Company Tools."
+  },
+  "network_printing.release": {
+    "source": "network_printing.md",
+    "section": "Secure printing",
+    "quote": "Select the FollowMe queue and tap your company badge at the printer to release a job."
+  },
+  "network_printing.purge": {
+    "source": "network_printing.md",
+    "section": "Secure printing",
+    "quote": "Unreleased FollowMe jobs are purged after six hours."
+  },
+  "network_printing.pin": {
+    "source": "network_printing.md",
+    "section": "Secure printing",
+    "quote": "A missing badge requires a temporary release PIN from the print desk. The PIN works for one job."
+  },
+  "network_printing.prn_08": {
+    "source": "network_printing.md",
+    "section": "Secure printing",
+    "quote": "PRN-08 indicates an empty paper tray. Refill the indicated tray and resume the job."
+  },
+  "network_printing.prn_80": {
+    "source": "network_printing.md",
+    "section": "Secure printing",
+    "quote": "PRN-80 indicates a queue connection failure. Check StaffLink connectivity before resubmitting."
+  },
+  "network_printing.wireless_lead": {
+    "source": "network_printing.md",
+    "section": "Office maintenance",
+    "quote": "The Network Operations lead approves StaffLink maintenance."
+  },
+  "network_printing.print_lead": {
+    "source": "network_printing.md",
+    "section": "Office maintenance",
+    "quote": "The Print Operations lead approves FollowMe maintenance."
+  },
+  "remote_access.ns_401": {
+    "source": "remote_access.md",
+    "section": "Client diagnostics",
+    "quote": "NovaSecure error NS-401 means the sign-in session expired. Sign out and authenticate again."
+  },
+  "remote_access.ns_410": {
+    "source": "remote_access.md",
+    "section": "Client diagnostics",
+    "quote": "NovaSecure error NS-410 means the device posture record is stale. Run Device Sync in Company Tools and wait five minutes before retrying."
+  },
+  "remote_access.ns_503": {
+    "source": "remote_access.md",
+    "section": "Client diagnostics",
+    "quote": "For NS-503, check the gateway status panel and choose another healthy corporate gateway."
+  },
+  "remote_access.ns_503_evidence": {
+    "source": "remote_access.md",
+    "section": "Client diagnostics",
+    "quote": "If NS-503 persists, attach the gateway name and the UTC time of the last attempt to the support ticket."
+  },
+  "remote_access.engineering": {
+    "source": "remote_access.md",
+    "section": "Access profiles",
+    "quote": "The Engineering profile grants access to the internal build dashboard."
+  },
+  "remote_access.finance": {
+    "source": "remote_access.md",
+    "section": "Access profiles",
+    "quote": "The Finance profile is required for the ledger application."
+  },
+  "remote_access.profile_change": {
+    "source": "remote_access.md",
+    "section": "Access profiles",
+    "quote": "Request a profile change through the Access Catalog with approval from the application owner."
+  },
+  "remote_access.contract_expiry": {
+    "source": "remote_access.md",
+    "section": "Access profiles",
+    "quote": "Contractor profiles expire on the contract end date unless the sponsor files an extension."
+  },
+  "remote_access.travel_form": {
+    "source": "remote_access.md",
+    "section": "Travel",
+    "quote": "Submit form TR-08 at least three business days before international travel."
+  },
+  "remote_access.travel_details": {
+    "source": "remote_access.md",
+    "section": "Travel",
+    "quote": "Travel requests must list destination countries and the expected return date."
+  },
+  "service_runbook.mail_scope": {
+    "source": "service_runbook.md",
+    "section": "Email Troubleshooting",
+    "quote": "If a user cannot send or receive email, confirm whether the issue affects one user or many users."
+  },
+  "service_runbook.mail_checks": {
+    "source": "service_runbook.md",
+    "section": "Email Troubleshooting",
+    "quote": "Check network connectivity and the service status dashboard."
+  },
+  "service_runbook.mail_single": {
+    "source": "service_runbook.md",
+    "section": "Email Troubleshooting",
+    "quote": "For a single user, sign out and back in, verify mailbox quota, and test the web client."
+  },
+  "service_runbook.mail_widespread": {
+    "source": "service_runbook.md",
+    "section": "Email Troubleshooting",
+    "quote": "For widespread incidents, do not ask each user to reinstall software; escalate the suspected service incident."
+  },
+  "service_runbook.slow_device": {
+    "source": "service_runbook.md",
+    "section": "Laptop Performance",
+    "quote": "For a slow laptop, first check CPU, memory, storage free space, startup applications, operating system updates, and endpoint security scan status."
+  },
+  "service_runbook.agents": {
+    "source": "service_runbook.md",
+    "section": "Laptop Performance",
+    "quote": "Do not disable security agents as a troubleshooting shortcut."
+  },
+  "service_runbook.escalation": {
+    "source": "service_runbook.md",
+    "section": "Laptop Performance",
+    "quote": "Escalate when hardware diagnostics report failure or repeated shutdowns continue after software remediation."
+  },
+  "service_runbook.p1": {
+    "source": "service_runbook.md",
+    "section": "Ticket Priority",
+    "quote": "P1: company-wide outage or critical security incident."
+  },
+  "service_runbook.p2": {
+    "source": "service_runbook.md",
+    "section": "Ticket Priority",
+    "quote": "P2: major team blocked with no workaround."
+  },
+  "service_runbook.p3": {
+    "source": "service_runbook.md",
+    "section": "Ticket Priority",
+    "quote": "P3: individual user blocked or degraded with limited workaround."
+  },
+  "service_runbook.p4": {
+    "source": "service_runbook.md",
+    "section": "Ticket Priority",
+    "quote": "P4: standard request, information request, or low-impact issue."
+  },
+  "storage_recovery.versions": {
+    "source": "storage_recovery.md",
+    "section": "File history",
+    "quote": "VaultDrive keeps previous versions of edited files for 30 calendar days."
+  },
+  "storage_recovery.trash": {
+    "source": "storage_recovery.md",
+    "section": "File history",
+    "quote": "Deleted files stay in the VaultDrive recycle bin for 21 calendar days."
+  },
+  "storage_recovery.restore_version": {
+    "source": "storage_recovery.md",
+    "section": "File history",
+    "quote": "A file owner can restore a previous version through File History without a support ticket."
+  },
+  "storage_recovery.history": {
+    "source": "storage_recovery.md",
+    "section": "File history",
+    "quote": "Restoring a version creates a new current copy and preserves the existing history."
+  },
+  "storage_recovery.folder_form": {
+    "source": "storage_recovery.md",
+    "section": "Team folders",
+    "quote": "For a deleted team folder, the workspace owner must submit form VD-12 to Storage Operations."
+  },
+  "storage_recovery.form_fields": {
+    "source": "storage_recovery.md",
+    "section": "Team folders",
+    "quote": "Include the full folder path, workspace ID and approximate deletion time in UTC on VD-12."
+  },
+  "storage_recovery.recovery_folder": {
+    "source": "storage_recovery.md",
+    "section": "Team folders",
+    "quote": "Team folder restores go to a separate Recovery folder for owner review before merging."
+  },
+  "storage_recovery.merge": {
+    "source": "storage_recovery.md",
+    "section": "Team folders",
+    "quote": "Only the workspace owner can authorize a merge back into the original team folder."
+  },
+  "storage_recovery.vd_201": {
+    "source": "storage_recovery.md",
+    "section": "Sync diagnostics",
+    "quote": "VD-201 means the device has less than 2 GB of free space. Free local storage and resume sync."
+  },
+  "storage_recovery.vd_210": {
+    "source": "storage_recovery.md",
+    "section": "Sync diagnostics",
+    "quote": "VD-210 means a name conflict. Rename the local copy before resuming sync."
+  },
+  "storage_recovery.exclusions": {
+    "source": "storage_recovery.md",
+    "section": "Sync diagnostics",
+    "quote": "VaultDrive excludes files ending in .scratch from synchronization."
+  }
+}

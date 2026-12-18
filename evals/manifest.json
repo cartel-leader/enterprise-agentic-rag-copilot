@@ -1,0 +1,40 @@
+{
+  "version": "1.0.0",
+  "sources": {
+    "change_control.md": "685c17515bd15c72e3ce0e293e37a980a202128b59851ac30fc2333cc6a945e1",
+    "collaboration.md": "8338eb32440448b0e6ee8d2276e164852d9aa444213bfcaaa6c4a3c4cd9a4cea",
+    "company_handbook.md": "ec00800c047fac7da759026a4b7d9b3829069dc3c5380e92711c44ee37054494",
+    "device_lifecycle.md": "203bd87297594179b3639268013cc5ab2d05774a6f03da16a6e51b308ad1e145",
+    "identity_recovery.md": "5b0f47e0c16a77c7eb4ea54cdb17c7c80cb24b8801d53464e8295214cca39386",
+    "incident_response.md": "c4ad3718450522e125f6a738bbad6ac24d4efc916039648f3f8fd4b4ceb94e7f",
+    "network_printing.md": "3e1e1cd4551a8c01031ff580c27ff3ffb287ec10bc67d906b8ae62be9c3aa4f9",
+    "remote_access.md": "f86931377f02bff5e5a81a3659424a663ff3b1c384081000f7b27ad806df492a",
+    "service_runbook.md": "d80b06708d0c92d5d9209a53d376fda9de16631bf3f740243f885cedad728e1d",
+    "storage_recovery.md": "f0eada290131a1d496246f442dfeebc9d0cf2286bb771fd0ab2e4a32cb97ab33"
+  },
+  "splits": {
+    "dev": {
+      "count": 60,
+      "sha256": "846867f9a78c80eadfc242f4f50b04237c6f49a5b1d17200f04763722b5b10b9",
+      "sources": [
+        "company_handbook.md",
+        "device_lifecycle.md",
+        "identity_recovery.md",
+        "incident_response.md",
+        "remote_access.md",
+        "service_runbook.md"
+      ]
+    },
+    "holdout": {
+      "count": 40,
+      "sha256": "b8edd8fd0bc7fc8b1697d19a045f8b3141dc5fb0dafd1619f0d7d09f3b4c8454",
+      "sources": [
+        "change_control.md",
+        "collaboration.md",
+        "network_printing.md",
+        "storage_recovery.md"
+      ]
+    }
+  },
+  "evidence_sha256": "58ef2c790c4e45884d2fb32f60fa3876781c1def763ae5f59bf228e908363520"
+}

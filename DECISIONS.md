@@ -101,3 +101,13 @@ Native clients use loopback. The container uses the Docker host alias. Both read
 A single image supplies a short-lived setup process and a single-worker API. Wait for successful setup before starting the API because two processes cannot open the same embedded Qdrant directory. Setup validates the collection and uses the existing incremental indexer. It loads the model to validate the embedding space even on an unchanged import. The API can then use its cached copy offline. A cold start costs extra time, but the processes do not hold model weights in memory together.
 
 Keep the collection, manifest and audit database in one named volume and the replaceable embedding cache in another. Mount temporary uploads in memory. Both services run with an unprivileged UID, a read-only root filesystem and a memory cap. A strict build allowlist keeps local databases, credentials and unrelated files out of the image. Add new bundled documents to both the allowlist and setup explicitly.
+
+## 019 — Label source facts independently of chunking
+
+A change in chunk size, overlap or strategy changes chunk IDs. Label each required fact with a stable name, file, section and exact quotation. Resolve its character offsets against the file version before mapping it to chunks. Reject missing, duplicated or moved evidence. An identifier distractor and its correct counterpart may appear in one chunk. Preserve the distinction at the fact level.
+
+The ten guides are intentionally fictional. Error codes with similar digits test precision and missing policy details test abstention. Structural validation cannot establish semantic correctness. Independent human review remains pending.
+
+## 020 — Reserve topics for a final evaluation
+
+Use 60 development questions and 40 held-out questions backed by disjoint sets of guides. Both runs search the same full corpus. Keep the questions and answers outside deployment and require an explicit opt-in to load holdout cases for inference. Record file checksums so accidental edits break validation. This public split depends on experiment discipline. Its topic mix differs from development, and public search and greeting cases are development checks only. Report these limits alongside future metrics.
