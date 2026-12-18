@@ -7,9 +7,10 @@ from statistics import fmean
 from evals.dataset import KB
 
 
-def indexed_facts(spans, documents):
+def indexed_facts(spans, documents, extra_texts=None):
     """Map stable fact IDs to required offsets and the portions in each versioned chunk."""
     texts = {p.name: p.read_bytes().decode("utf-8") for p in KB.glob("*.md")}
+    texts.update(extra_texts or {})
     facts = {}
     for label, span in spans.items():
         text = texts[span.source.split("/")[-1]]

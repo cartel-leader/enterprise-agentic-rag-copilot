@@ -16,7 +16,7 @@ class Evidence:
     source: str
     rank: int
     score: float | None
-    method: Literal["dense", "web"] = "dense"
+    method: Literal["dense", "web", "rrf"] = "dense"
     url: str = ""
 
 
@@ -35,7 +35,13 @@ def retrieve(query: str) -> list[Evidence]:
             raise VectorStoreError("Missing evidence metadata. Re-index the source documents.")
         evidence.append(
             Evidence(
-                chunk, meta["document_id"], doc.page_content, meta["source"], rank, float(score)
+                chunk,
+                meta["document_id"],
+                doc.page_content,
+                meta["source"],
+                rank,
+                float(score) if score is not None else None,
+                "rrf" if score is None else "dense",
             )
         )
     return evidence

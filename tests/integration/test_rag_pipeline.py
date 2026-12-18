@@ -4,6 +4,7 @@ import json
 import sqlite3
 from contextlib import closing
 
+import pytest
 from fakes.providers import ScriptedModel
 from fastapi.testclient import TestClient
 
@@ -12,7 +13,8 @@ from app.rag.providers import Inference
 from app.services import audit
 
 
-def test_upload_to_answer_and_audit(tmp_path, local_settings, embeddings, monkeypatch):
+@pytest.mark.parametrize("qwen", [True, False])
+def test_upload_to_answer_and_audit(qwen, tmp_path, local_settings, embeddings, monkeypatch):
     from fakes.observability import Recorder
 
     from app.api import routes
@@ -24,6 +26,9 @@ def test_upload_to_answer_and_audit(tmp_path, local_settings, embeddings, monkey
     local_settings.query_api_key = "query-key"
     local_settings.admin_api_key = "fixture-key"
     local_settings.top_k = 1
+    if qwen:
+        local_settings.ollama_model = "qwen3:4b"
+        local_settings.verify_selection = False
     monkeypatch.setattr(audit, "settings", local_settings)
     audit.init_db()
     from app.main import app
@@ -38,6 +43,8 @@ def test_upload_to_answer_and_audit(tmp_path, local_settings, embeddings, monkey
             '{"answer":"Open NovaSecure.","evidence_ids":["E1"]}',
         ]
     )
+    if qwen:
+        model = ScriptedModel(['{"picks":[1]}'])
     graph = workflow.build_graph(Inference(local_settings, model), settings=local_settings)
     monkeypatch.setattr(workflow, "agent_graph", graph)
     with (
@@ -62,7 +69,7 @@ def test_upload_to_answer_and_audit(tmp_path, local_settings, embeddings, monkey
         assert response.status_code == 200
         answer = response.json()
         assert answer["source_used"] == "private_kb"
-        assert answer["answer"] == "Open NovaSecure."
+        assert answer["answer"] == ("VPN: Open NovaSecure." if qwen else "Open NovaSecure.")
         (citation,) = answer["citations"]
         assert citation["title"] == "upload:vpn.md"
         assert store.existing_ids([citation["chunk_id"]]) == {citation["chunk_id"]}

@@ -10,7 +10,7 @@ from langgraph.graph import END, START, StateGraph
 from app.core import observability
 from app.core.config import get_settings
 from app.core.exceptions import ProviderError, ProviderTimeout
-from app.rag import prompts
+from app.rag import prompts, selection
 from app.rag.citations import citations, context
 from app.rag.policy import is_greeting, public_search, valid_rewrite
 from app.rag.providers import Inference
@@ -53,7 +53,7 @@ def insufficient(state: AgentState):
     return update(
         state,
         "Insufficient evidence",
-        answer="I couldn't verify this from the available sources. Please contact the IT help desk.",
+        answer="I couldn't verify this from the available sources. Please specify the product, full error code or policy detail, or contact the IT help desk.",
         source_used="insufficient_evidence",
         citations=[],
         evidence=[],
@@ -81,6 +81,19 @@ def build_graph(
     def route_question(state: AgentState):
         question = state["question"]
         deadline = monotonic() + config.query_timeout_seconds
+        if config.extractive:
+            route = "direct" if is_greeting(question) else "kb"
+            return update(
+                state,
+                f"Route: {route}",
+                route=route,
+                current_query=question,
+                attempted=[question],
+                retry_count=0,
+                deadline=deadline,
+                citations=[],
+                evidence=[],
+            )
         decision, calls = bounded(
             deadline,
             llm.invoke,
@@ -103,6 +116,14 @@ def build_graph(
         )
 
     def direct_answer(state: AgentState):
+        if config.extractive:
+            return update(
+                state,
+                "Direct answer",
+                answer="Hello! How can I help?",
+                source_used="direct",
+                citations=[],
+            )
         answer, calls = bounded(
             state["deadline"],
             llm.invoke,
@@ -122,6 +143,24 @@ def build_graph(
         if not items:
             return update(state, "Empty search", grade="weak")
         web = items[0].method == "web"
+        if config.extractive and not web:
+            q = state["question"]
+            if public_search(q, config.web_enabled):
+                return update(
+                    state, "Public intent requires current sources", grade="weak", selection=[]
+                )
+            if selection.codes(q) - selection.codes(" ".join(h.content for h in items)):
+                return update(state, "Identifier absent", grade="weak", selection=[])
+            result, calls = bounded(
+                state["deadline"],
+                llm.invoke,
+                "select_evidence",
+                selection.select_prompt(q, items),
+                selection.Selection,
+            )
+            text, _ = selection.render(items, result.picks)
+            grade = "good" if text else "weak"
+            return update(state, f"Evidence: {grade}", calls, grade=grade, selection=result.picks)
         if not web and not config.grading_enabled:
             return update(state, "KB grading disabled", grade="skipped")
         prompt = prompts.GRADE_WEB if web else prompts.GRADE_KB
@@ -142,6 +181,8 @@ def build_graph(
     def after_kb(state: AgentState):
         if state["grade"] in ("good", "skipped"):
             return "generate_from_kb"
+        if config.extractive and public_search(state["question"], config.web_enabled):
+            return fallback(state)
         if config.rewrite_enabled and state["retry_count"] < config.max_retries:
             return "rewrite_query"
         return fallback(state)
@@ -152,7 +193,10 @@ def build_graph(
             llm.invoke,
             "rewrite_query",
             prompts.REWRITE.format(question=state["question"], attempted=state["attempted"]),
+            selection.Rewrite if config.extractive else None,
         )
+        if config.extractive:
+            text = text.query
         if not valid_rewrite(state["question"], text, state["attempted"]):
             return update(state, "Rejected rewrite", calls, rewrite_accepted=False, evidence=[])
         return update(
@@ -186,6 +230,36 @@ def build_graph(
     def generate(state: AgentState):
         items = state["evidence"]
         web = items[0].method == "web"
+        if config.extractive and not web:
+            q = state["question"]
+            if config.evidence_checks:
+                text, labels = selection.bind_identifier(q, items, state["selection"])
+                if selection.clarify(q) or selection.unsupported(q, text):
+                    return insufficient(state)
+            else:
+                text, labels = selection.render(items, state["selection"])
+            refs = citations(labels, items)
+            if not refs or selection.mismatch(q, text):
+                return insufficient(state)
+            calls = []
+            if config.verify_selection and config.grading_enabled:
+                verdict, calls = bounded(
+                    state["deadline"],
+                    llm.invoke,
+                    "verify_selection",
+                    selection.verify_prompt(q, text),
+                    selection.Verdict,
+                )
+                if verdict.problem != "none":
+                    return insufficient({**state, **update(state, "Rejected selection", calls)})
+            return update(
+                state,
+                "Selected source sentences",
+                calls,
+                answer=text,
+                citations=refs,
+                source_used="private_kb",
+            )
         result, calls = bounded(
             state["deadline"],
             llm.invoke,

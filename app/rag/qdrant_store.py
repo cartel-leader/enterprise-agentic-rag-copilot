@@ -106,6 +106,23 @@ class QdrantStore:
             for hit in hits
         ]
 
+    def documents(self):
+        """Scan the small local KB without loading vectors."""
+        offset = None
+        with self.lock:
+            while True:
+                page, offset = self.client.scroll(
+                    self.name, limit=128, offset=offset, with_payload=True, with_vectors=False
+                )
+                for point in page:
+                    yield Document(
+                        id=str(point.id),
+                        page_content=point.payload["text"],
+                        metadata=point.payload["metadata"],
+                    )
+                if offset is None:
+                    break
+
     def close(self):
         with self.lock:
             self.client.close()

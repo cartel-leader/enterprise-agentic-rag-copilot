@@ -36,6 +36,9 @@ class Ollama:
             "stream": False,
             "options": {"temperature": 0, "num_predict": 512},
         }
+        if self.settings.extractive:
+            body["think"] = False
+            body["options"]["num_ctx"] = 4096
         if schema:
             body["format"] = schema.model_json_schema()
         response = httpx.post(
@@ -65,7 +68,7 @@ class Inference:
 
     def invoke(self, node: str, prompt: str, schema: type[BaseModel] | None = None):
         calls: list[ModelCall] = []
-        if schema:
+        if schema and node != "select_evidence":
             prompt += f"\nReturn only valid JSON matching this schema: {dumps(schema.model_json_schema())}"
         for attempt in range(self.retries + 1):
             with observation(node, "generation") as fields:

@@ -23,6 +23,13 @@ class Settings(BaseSettings):
         "http://127.0.0.1:11434"
     )
     ollama_model: str = Field("llama3.2:3b", min_length=1)
+    evidence_checks: bool = True
+    verify_selection: bool = False
+
+    @property
+    def extractive(self):
+        return self.ollama_model.startswith("qwen3:")
+
     llm_timeout_seconds: int = Field(60, ge=1, le=300)
     llm_retries: int = Field(1, ge=0, le=2)
     tavily_api_key: str = ""

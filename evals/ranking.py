@@ -2,51 +2,22 @@
 
 import gc
 import json
-import math
 import re
 import resource
 import tempfile
-from collections import Counter
 from pathlib import Path
 from statistics import fmean
 from time import perf_counter
 
+from app.rag.hybrid import BM25 as BM25
+from app.rag.hybrid import fuse as fuse
+from app.rag.hybrid import tokens
 from evals import metrics, run
 from evals.dataset import ROOT, load_cases
 
 BGE = ("BAAI/bge-small-en-v1.5", "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a")
 CROSS = ("cross-encoder/ms-marco-MiniLM-L-6-v2", "233902d25c440f23af6f7d6e94d2946bac0bee0a")
 PREFIX = "Represent this sentence for searching relevant passages: "
-
-
-def tokens(text):
-    return re.findall(r"\w+(?:-\w+)*", text.casefold())
-
-
-class BM25:
-    def __init__(self, docs):
-        self.terms = {k: Counter(tokens(text)) for k, text in docs.items()}
-        self.avg = fmean(c.total() for c in self.terms.values())
-        df = Counter(term for c in self.terms.values() for term in c)
-        self.idf = {t: math.log1p((len(docs) - n + 0.5) / (n + 0.5)) for t, n in df.items()}
-
-    def search(self, question, limit=10):
-        query = set(tokens(question)) & self.idf.keys()
-        scores = {}
-        for key, counts in self.terms.items():
-            norm = 1.5 * (0.25 + 0.75 * counts.total() / self.avg)
-            score = sum(self.idf[t] * counts[t] * 2.5 / (counts[t] + norm) for t in sorted(query))
-            if score:
-                scores[key] = score
-        return sorted(scores, key=scores.get, reverse=True)[:limit]
-
-
-def fuse(*rankings, offset=60):
-    scores = Counter()
-    for ranking in rankings:
-        for rank, key in enumerate(dict.fromkeys(ranking), 1):
-            scores[key] += 1 / (offset + rank)
-    return sorted(scores, key=scores.get, reverse=True)
 
 
 def followup(question, passage):

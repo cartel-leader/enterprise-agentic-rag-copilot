@@ -33,6 +33,8 @@ def configure(folder: Path) -> Settings:
         ):
             del os.environ[name]
     os.environ.update(
+        OLLAMA_MODEL="llama3.2:3b",
+        CHUNK_SIZE="900",
         HF_HUB_OFFLINE="1",
         HF_HUB_DISABLE_TELEMETRY="1",
         LANGSMITH_TRACING="false",
@@ -85,6 +87,8 @@ def fingerprint(cfg, split, cases):
             "rewrite_enabled",
             "max_retries",
             "web_enabled",
+            "verify_selection",
+            "evidence_checks",
         }
     )
     sources = sorted((BASE_DIR / "app").rglob("*.py")) + [
@@ -190,12 +194,12 @@ def chunks(cfg):
     return chunk_documents([load_file(p)[0] for p in sorted(KB.glob("*.md"))], settings=cfg)
 
 
-def execute(db, cfg, cases):
+def execute(db, cfg, cases, extra=()):
     from app.rag.vectorstore import close_vectorstore, get_vectorstore, open_store
     from app.rag.workflow import build_graph
 
     with closing(open_store(cfg, create=True)) as store:
-        documents = chunks(cfg)
+        documents = chunks(cfg) + list(extra)
         store.add_documents(documents)
         ids = {d.id for d in documents}
         if store.existing_ids(list(ids)) != ids:

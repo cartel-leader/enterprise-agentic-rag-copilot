@@ -10,4 +10,5 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked python -m scripts.validate_dataset
 uv run --locked python -m evals.regression
+uv run --locked python -m evals.replay_release
 uv run --locked pytest -q -m "not live" --cov=app --cov=evals --cov-branch --cov-report=term-missing --cov-fail-under=80

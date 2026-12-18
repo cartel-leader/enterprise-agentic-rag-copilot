@@ -40,6 +40,7 @@ class AgentState(TypedDict, total=False):
     rewrite_accepted: bool
     attempted: list[str]
     evidence: list[Evidence]
+    selection: list[int]
     grade: Literal["good", "weak", "skipped"]
     answer: str
     source_used: Literal["private_kb", "web_search", "direct", "insufficient_evidence"]

@@ -71,6 +71,19 @@ def scored_search(query: str):
 
     with index_lock:
         hidden = manifest.hidden_ids()
+        if get_settings().extractive and isinstance(store, QdrantStore):
+            from app.rag.hybrid import BM25, fuse
+
+            limit = max(k, 10)
+            dense = [
+                d.id
+                for d, _ in store.similarity_search_with_score(query, k=limit + len(hidden))
+                if d.id not in hidden
+            ][:limit]
+            docs = {d.id: d for d in store.documents() if d.id not in hidden}
+            lexical = BM25({i: d.page_content for i, d in docs.items()})
+            ranks = fuse(dense, lexical.search(query, limit))[:k]
+            return [(docs[i], None) for i in ranks]
         hits = store.similarity_search_with_score(query, k=k + len(hidden))
         return [
             (doc, score)
