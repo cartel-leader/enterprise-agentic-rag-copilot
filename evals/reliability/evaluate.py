@@ -226,7 +226,7 @@ def account():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("system", choices=["candidate", "baseline", "simple"])
+    parser.add_argument("system", choices=["candidate", "baseline", "simple", "units"])
     parser.add_argument("--provider", choices=["ollama", "groq"], default="ollama")
     parser.add_argument("--batch", type=int, choices=[1, 2], default=1)
     parser.add_argument("--execute", action="store_true")

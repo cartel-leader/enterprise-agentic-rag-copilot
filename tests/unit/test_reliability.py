@@ -238,3 +238,29 @@ def test_unit_family_checks_requested_dimension_without_assuming_conversion():
     assert not unit_gap("How many hours?", "90 minutes.")
     assert not unit_gap("Size in gigabytes?", "512 MiB")
     assert not unit_gap("When do I contact support?", "After a failure.")
+
+
+def test_local_cli_persists_an_individual_result(monkeypatch, tmp_path):
+    import sys
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(evaluate, "OUT", tmp_path)
+    monkeypatch.setattr(evaluate.run, "configure", lambda folder: None)
+    monkeypatch.setattr(evaluate, "samples", lambda cfg, name: [item()])
+    provider = SimpleNamespace(
+        identity=("ollama", "fake"), post=Mock(return_value={"D001": grade()})
+    )
+    monkeypatch.setattr(evaluate, "Local", lambda cfg: provider)
+    monkeypatch.setattr(sys, "argv", ["evaluate", "candidate", "--pilot", "--execute"])
+    evaluate.main()
+    evaluate.main()
+    provider.post.assert_called_once()
+    for path in tmp_path.glob("*.json"):
+        assert json.loads(path.read_text())["results"]["quality"]["D001"] == grade()
+
+
+def test_units_reject_unrecognized_database(tmp_path, monkeypatch):
+    monkeypatch.setattr(data, "OUT", tmp_path)
+    (tmp_path / "extract.db").write_text("unverified private input")
+    with pytest.raises(ValueError, match="Unknown"):
+        data.saved("units")

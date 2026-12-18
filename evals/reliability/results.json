@@ -1,0 +1,989 @@
+{
+  "runs": {
+    "candidate": {
+      "operational_errors": 0,
+      "categories": {
+        "lookup": {
+          "C": 7,
+          "P": 2,
+          "W": 1
+        },
+        "procedure": {
+          "C": 10,
+          "W": 3,
+          "P": 5
+        },
+        "identifier": {
+          "P": 5,
+          "C": 1
+        },
+        "multi_document": {
+          "P": 6,
+          "C": 4
+        },
+        "unsupported": {
+          "W": 4,
+          "R": 6
+        },
+        "ambiguous": {
+          "W": 2
+        },
+        "greeting": {
+          "G": 2
+        },
+        "public": {
+          "W": 2
+        }
+      },
+      "strict": 22,
+      "n": 44,
+      "partial": 18,
+      "formal": {
+        "correct": 2,
+        "false_refusal": 0,
+        "false_accept": 12,
+        "precision": 1.0,
+        "recall": 0.1429,
+        "f1": 0.25
+      },
+      "combined": {
+        "correct": 6,
+        "false_refusal": 0,
+        "false_accept": 8,
+        "precision": 1.0,
+        "recall": 0.4286,
+        "f1": 0.6
+      },
+      "semantic": [
+        "D047",
+        "D048",
+        "D049",
+        "D051"
+      ],
+      "legacy_vs_assisted": {
+        "n": 44,
+        "missing": 0,
+        "agree": 24,
+        "fp": 13,
+        "fn": 7
+      },
+      "missing_facts": 1,
+      "incomplete_citations": 16,
+      "citation_recall": {
+        "mean": 0.700758,
+        "n": 44
+      },
+      "citation_precision": {
+        "mean": 0.670455,
+        "n": 44
+      },
+      "recall": {
+        "mean": 0.977273,
+        "n": 44
+      },
+      "calls": {
+        "attempts": 56,
+        "input_tokens": {
+          "known_sum": 26907,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 2103,
+          "missing": 0
+        }
+      },
+      "generation_ms": {
+        "p50": 3117.75,
+        "p95": 4801.52
+      },
+      "routing": {
+        "mean": 1.0,
+        "n": 60
+      },
+      "review_input": "c0d0e92d265673a8df325e964aa34d520fa2ccb4eb3d2b83f2a1e015656ef424"
+    },
+    "baseline": {
+      "operational_errors": 0,
+      "categories": {
+        "lookup": {
+          "C": 4,
+          "R": 3,
+          "P": 2,
+          "W": 1
+        },
+        "procedure": {
+          "P": 6,
+          "C": 10,
+          "R": 1,
+          "W": 1
+        },
+        "identifier": {
+          "P": 5,
+          "C": 1
+        },
+        "multi_document": {
+          "P": 3,
+          "C": 4,
+          "W": 2,
+          "R": 1
+        },
+        "unsupported": {
+          "R": 4,
+          "W": 6
+        },
+        "ambiguous": {
+          "W": 2
+        },
+        "greeting": {
+          "W": 2
+        },
+        "public": {
+          "R": 1,
+          "W": 1
+        }
+      },
+      "strict": 19,
+      "n": 44,
+      "partial": 16,
+      "formal": {
+        "correct": 3,
+        "false_refusal": 5,
+        "false_accept": 11,
+        "precision": 0.375,
+        "recall": 0.2143,
+        "f1": 0.2727
+      },
+      "combined": {
+        "correct": 5,
+        "false_refusal": 5,
+        "false_accept": 9,
+        "precision": 0.5,
+        "recall": 0.3571,
+        "f1": 0.4167
+      },
+      "semantic": [
+        "D047",
+        "D053"
+      ],
+      "legacy_vs_assisted": {
+        "n": 44,
+        "missing": 0,
+        "agree": 31,
+        "fp": 8,
+        "fn": 5
+      },
+      "missing_facts": 2,
+      "incomplete_citations": 21,
+      "citation_recall": {
+        "mean": 0.598485,
+        "n": 44
+      },
+      "citation_precision": {
+        "mean": 0.576923,
+        "n": 39
+      },
+      "recall": {
+        "mean": 0.969697,
+        "n": 44
+      },
+      "calls": {
+        "attempts": 193,
+        "input_tokens": {
+          "known_sum": 89270,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 3034,
+          "missing": 0
+        }
+      },
+      "generation_ms": {
+        "p50": 6089.19,
+        "p95": 8552.15
+      },
+      "routing": {
+        "mean": 0.966667,
+        "n": 60
+      },
+      "review_input": "90e51debb41f660483bdf3d2d07904db2e460d436005b7b80eb6fba890e9568e"
+    },
+    "simple": {
+      "operational_errors": 0,
+      "categories": {
+        "lookup": {
+          "C": 7,
+          "P": 2,
+          "W": 1
+        },
+        "procedure": {
+          "P": 8,
+          "C": 9,
+          "W": 1
+        },
+        "identifier": {
+          "P": 5,
+          "C": 1
+        },
+        "multi_document": {
+          "P": 4,
+          "C": 4,
+          "W": 2
+        },
+        "unsupported": {
+          "R": 3,
+          "W": 7
+        },
+        "ambiguous": {
+          "W": 2
+        },
+        "greeting": {
+          "W": 2
+        },
+        "public": {
+          "W": 2
+        }
+      },
+      "strict": 21,
+      "n": 44,
+      "partial": 19,
+      "formal": {
+        "correct": 0,
+        "false_refusal": 0,
+        "false_accept": 14,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "combined": {
+        "correct": 3,
+        "false_refusal": 0,
+        "false_accept": 11,
+        "precision": 1.0,
+        "recall": 0.2143,
+        "f1": 0.3529
+      },
+      "semantic": [
+        "D045",
+        "D047",
+        "D053"
+      ],
+      "legacy_vs_assisted": {
+        "n": 44,
+        "missing": 0,
+        "agree": 28,
+        "fp": 9,
+        "fn": 7
+      },
+      "missing_facts": 2,
+      "incomplete_citations": 17,
+      "citation_recall": {
+        "mean": 0.69697,
+        "n": 44
+      },
+      "citation_precision": {
+        "mean": 0.590909,
+        "n": 44
+      },
+      "recall": {
+        "mean": 0.969697,
+        "n": 44
+      },
+      "calls": {
+        "attempts": 60,
+        "input_tokens": {
+          "known_sum": 41484,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 2080,
+          "missing": 0
+        }
+      },
+      "generation_ms": {
+        "p50": 3098.85,
+        "p95": 4533.58
+      },
+      "routing": {
+        "mean": 0.966667,
+        "n": 60
+      },
+      "review_input": "aacbbf0054824d0106906fd389e2d9ee23ce50bd100713b056ddd8bcced0a5b2"
+    },
+    "llama": {
+      "operational_errors": 0,
+      "categories": {
+        "lookup": {
+          "R": 7,
+          "C": 3
+        },
+        "procedure": {
+          "R": 8,
+          "C": 6,
+          "P": 4
+        },
+        "identifier": {
+          "P": 4,
+          "R": 1,
+          "C": 1
+        },
+        "multi_document": {
+          "C": 4,
+          "W": 3,
+          "P": 1,
+          "R": 2
+        },
+        "unsupported": {
+          "R": 10
+        },
+        "ambiguous": {
+          "R": 2
+        },
+        "greeting": {
+          "G": 2
+        },
+        "public": {
+          "R": 2
+        }
+      },
+      "strict": 14,
+      "n": 44,
+      "partial": 9,
+      "formal": {
+        "correct": 14,
+        "false_refusal": 18,
+        "false_accept": 0,
+        "precision": 0.4375,
+        "recall": 1.0,
+        "f1": 0.6087
+      },
+      "combined": {
+        "correct": 14,
+        "false_refusal": 18,
+        "false_accept": 0,
+        "precision": 0.4375,
+        "recall": 1.0,
+        "f1": 0.6087
+      },
+      "semantic": [],
+      "legacy_vs_assisted": null,
+      "missing_facts": 1,
+      "incomplete_citations": 28,
+      "citation_recall": {
+        "mean": 0.439394,
+        "n": 44
+      },
+      "citation_precision": {
+        "mean": 0.762821,
+        "n": 26
+      },
+      "recall": {
+        "mean": 0.977273,
+        "n": 44
+      },
+      "calls": {
+        "attempts": 56,
+        "input_tokens": {
+          "known_sum": 31188,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 1713,
+          "missing": 0
+        }
+      },
+      "generation_ms": {
+        "p50": 2352.58,
+        "p95": 5437.65
+      },
+      "routing": {
+        "mean": 1.0,
+        "n": 60
+      },
+      "configuration": {
+        "model": "llama3.2:3b",
+        "identity": {
+          "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+          "ollama": "0.40.22"
+        },
+        "manifest": "b8ad34a2ab59a7627f2ee7120dc620979871416135f452b0edb141bc54c3dc18",
+        "source": "9f88df43aae3e4f6b324e2ae7ad4bbb36ff076521e496756d7b5ba4b3fa11ddc",
+        "prompt": "0f81e03c772be2b94a0b66148d58eb8498a0eba331b8cb087f6b3b8a2eead2b7",
+        "rankings": "b83627adf9f6598b2a44baa421bb12a5b98d262f158b62aa5f4851008f35a102",
+        "rubric": "157b72613fc96d156cfbccff5ee03b5374152fe5bd543f0c40f7de91ff4407a0",
+        "ctx": 4096,
+        "temperature": 0,
+        "limit": 512
+      },
+      "review_input": "5a22db95a88cb6946b579993b2d4cf83f44fa69ec7504b132be6bbede42f1f5c",
+      "vs_candidate": {
+        "better": [
+          "D032",
+          "D035",
+          "D039"
+        ],
+        "worse": [
+          "D001",
+          "D002",
+          "D003",
+          "D004",
+          "D008",
+          "D016",
+          "D022",
+          "D024",
+          "D026",
+          "D041",
+          "D044"
+        ]
+      }
+    },
+    "qwen": {
+      "operational_errors": 0,
+      "categories": {
+        "lookup": {
+          "R": 10
+        },
+        "procedure": {
+          "R": 18
+        },
+        "identifier": {
+          "R": 6
+        },
+        "multi_document": {
+          "R": 10
+        },
+        "unsupported": {
+          "R": 10
+        },
+        "ambiguous": {
+          "R": 2
+        },
+        "greeting": {
+          "G": 2
+        },
+        "public": {
+          "R": 2
+        }
+      },
+      "strict": 0,
+      "n": 44,
+      "partial": 0,
+      "formal": {
+        "correct": 14,
+        "false_refusal": 44,
+        "false_accept": 0,
+        "precision": 0.2414,
+        "recall": 1.0,
+        "f1": 0.3889
+      },
+      "combined": {
+        "correct": 14,
+        "false_refusal": 44,
+        "false_accept": 0,
+        "precision": 0.2414,
+        "recall": 1.0,
+        "f1": 0.3889
+      },
+      "semantic": [],
+      "legacy_vs_assisted": null,
+      "missing_facts": 1,
+      "incomplete_citations": 44,
+      "citation_recall": {
+        "mean": 0.0,
+        "n": 44
+      },
+      "citation_precision": {
+        "mean": null,
+        "n": 0
+      },
+      "recall": {
+        "mean": 0.977273,
+        "n": 44
+      },
+      "calls": {
+        "attempts": 56,
+        "input_tokens": {
+          "known_sum": 30652,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 1064,
+          "missing": 0
+        }
+      },
+      "generation_ms": {
+        "p50": 2301.42,
+        "p95": 2754.18
+      },
+      "routing": {
+        "mean": 1.0,
+        "n": 60
+      },
+      "configuration": {
+        "model": "qwen3:4b",
+        "identity": {
+          "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "ollama": "0.40.22"
+        },
+        "manifest": "b8ad34a2ab59a7627f2ee7120dc620979871416135f452b0edb141bc54c3dc18",
+        "source": "9f88df43aae3e4f6b324e2ae7ad4bbb36ff076521e496756d7b5ba4b3fa11ddc",
+        "prompt": "0f81e03c772be2b94a0b66148d58eb8498a0eba331b8cb087f6b3b8a2eead2b7",
+        "rankings": "b83627adf9f6598b2a44baa421bb12a5b98d262f158b62aa5f4851008f35a102",
+        "rubric": "157b72613fc96d156cfbccff5ee03b5374152fe5bd543f0c40f7de91ff4407a0",
+        "ctx": 4096,
+        "temperature": 0,
+        "limit": 512
+      },
+      "review_input": "e3724d55b69e61e7e0364c05a33bbdfda9c2b29acaa820f3d7c78b373899382e",
+      "vs_llama": {
+        "better": [],
+        "worse": [
+          "D007",
+          "D013",
+          "D015",
+          "D019",
+          "D023",
+          "D027",
+          "D031",
+          "D032",
+          "D033",
+          "D034",
+          "D035",
+          "D036",
+          "D037",
+          "D039"
+        ]
+      }
+    },
+    "extract": {
+      "operational_errors": 0,
+      "categories": {
+        "lookup": {
+          "C": 10
+        },
+        "procedure": {
+          "C": 15,
+          "W": 2,
+          "P": 1
+        },
+        "identifier": {
+          "W": 1,
+          "C": 5
+        },
+        "multi_document": {
+          "C": 6,
+          "P": 4
+        },
+        "unsupported": {
+          "W": 5,
+          "R": 5
+        },
+        "ambiguous": {
+          "W": 2
+        },
+        "greeting": {
+          "G": 2
+        },
+        "public": {
+          "R": 2
+        }
+      },
+      "strict": 36,
+      "n": 44,
+      "partial": 5,
+      "formal": {
+        "correct": 7,
+        "false_refusal": 0,
+        "false_accept": 7,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667
+      },
+      "combined": {
+        "correct": 7,
+        "false_refusal": 0,
+        "false_accept": 7,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667
+      },
+      "semantic": [],
+      "legacy_vs_assisted": null,
+      "missing_facts": 1,
+      "incomplete_citations": 2,
+      "citation_recall": {
+        "mean": 0.969697,
+        "n": 44
+      },
+      "citation_precision": {
+        "mean": 0.920455,
+        "n": 44
+      },
+      "recall": {
+        "mean": 0.977273,
+        "n": 44
+      },
+      "calls": {
+        "attempts": 56,
+        "input_tokens": {
+          "known_sum": 22422,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 1113,
+          "missing": 0
+        }
+      },
+      "generation_ms": {
+        "p50": 1854.89,
+        "p95": 2925.63
+      },
+      "routing": {
+        "mean": 1.0,
+        "n": 60
+      },
+      "configuration": {
+        "model": "qwen3:4b",
+        "identity": {
+          "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "ollama": "0.40.22"
+        },
+        "manifest": "b8ad34a2ab59a7627f2ee7120dc620979871416135f452b0edb141bc54c3dc18",
+        "source": "2184722f1985db7d5012177cc627143bf4cc324332f728fe98d60cadd9c12db0",
+        "prompt": "9767c8ee84d2c4e05518ed0cf4997918af8af4be28725c6cb7161bfecbd77f8c",
+        "rankings": "b83627adf9f6598b2a44baa421bb12a5b98d262f158b62aa5f4851008f35a102",
+        "rubric": "157b72613fc96d156cfbccff5ee03b5374152fe5bd543f0c40f7de91ff4407a0",
+        "ctx": 4096,
+        "temperature": 0,
+        "limit": 512
+      },
+      "review_input": "4764e0b7739811c196df0b23b581e2d5d982bee0109bcd921f2c38f400a81751",
+      "vs_qwen": {
+        "better": [
+          "D001",
+          "D002",
+          "D003",
+          "D004",
+          "D005",
+          "D006",
+          "D007",
+          "D008",
+          "D009",
+          "D010",
+          "D012",
+          "D015",
+          "D016",
+          "D018",
+          "D019",
+          "D020",
+          "D021",
+          "D022",
+          "D023",
+          "D024",
+          "D025",
+          "D026",
+          "D027",
+          "D028",
+          "D029",
+          "D030",
+          "D031",
+          "D032",
+          "D033",
+          "D034",
+          "D035",
+          "D036",
+          "D037",
+          "D039",
+          "D041",
+          "D044"
+        ],
+        "worse": []
+      },
+      "vs_candidate": {
+        "better": [
+          "D005",
+          "D006",
+          "D009",
+          "D010",
+          "D012",
+          "D018",
+          "D020",
+          "D021",
+          "D025",
+          "D028",
+          "D029",
+          "D030",
+          "D032",
+          "D035",
+          "D039"
+        ],
+        "worse": [
+          "D013"
+        ]
+      }
+    },
+    "gate": {
+      "operational_errors": 0,
+      "categories": {
+        "lookup": {
+          "R": 10
+        },
+        "procedure": {
+          "R": 18
+        },
+        "identifier": {
+          "R": 6
+        },
+        "multi_document": {
+          "R": 10
+        },
+        "unsupported": {
+          "R": 10
+        },
+        "ambiguous": {
+          "R": 2
+        },
+        "greeting": {
+          "G": 2
+        },
+        "public": {
+          "R": 2
+        }
+      },
+      "strict": 0,
+      "n": 44,
+      "partial": 0,
+      "formal": {
+        "correct": 14,
+        "false_refusal": 44,
+        "false_accept": 0,
+        "precision": 0.2414,
+        "recall": 1.0,
+        "f1": 0.3889
+      },
+      "combined": {
+        "correct": 14,
+        "false_refusal": 44,
+        "false_accept": 0,
+        "precision": 0.2414,
+        "recall": 1.0,
+        "f1": 0.3889
+      },
+      "semantic": [],
+      "legacy_vs_assisted": null,
+      "missing_facts": 1,
+      "incomplete_citations": 44,
+      "citation_recall": {
+        "mean": 0.0,
+        "n": 44
+      },
+      "citation_precision": {
+        "mean": null,
+        "n": 0
+      },
+      "recall": {
+        "mean": 0.977273,
+        "n": 44
+      },
+      "calls": {
+        "attempts": 107,
+        "input_tokens": {
+          "known_sum": 29810,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 1716,
+          "missing": 0
+        }
+      },
+      "generation_ms": {
+        "p50": 2735.69,
+        "p95": 4274.92
+      },
+      "routing": {
+        "mean": 1.0,
+        "n": 60
+      },
+      "configuration": {
+        "model": "qwen3:4b",
+        "identity": {
+          "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "ollama": "0.40.22"
+        },
+        "manifest": "b8ad34a2ab59a7627f2ee7120dc620979871416135f452b0edb141bc54c3dc18",
+        "source": "2184722f1985db7d5012177cc627143bf4cc324332f728fe98d60cadd9c12db0",
+        "prompt": "9767c8ee84d2c4e05518ed0cf4997918af8af4be28725c6cb7161bfecbd77f8c",
+        "rankings": "b83627adf9f6598b2a44baa421bb12a5b98d262f158b62aa5f4851008f35a102",
+        "rubric": "157b72613fc96d156cfbccff5ee03b5374152fe5bd543f0c40f7de91ff4407a0",
+        "ctx": 4096,
+        "temperature": 0,
+        "limit": 512,
+        "gate": "d02ced40f202a3895dc485ca810f85ca4c3e8aa0783733c2f5ce4486effd35f3",
+        "gate_code": "026482f3bb991d75392338c64270e138ddf032eaee9c624770e238bc7fda40e4",
+        "input": "b7d41f8a407ea221630bdcadd24f5f00b0e9df35a513266369d32c1d6bd60d0d"
+      },
+      "review_input": "e3724d55b69e61e7e0364c05a33bbdfda9c2b29acaa820f3d7c78b373899382e",
+      "vs_extract": {
+        "better": [],
+        "worse": [
+          "D001",
+          "D002",
+          "D003",
+          "D004",
+          "D005",
+          "D006",
+          "D007",
+          "D008",
+          "D009",
+          "D010",
+          "D012",
+          "D015",
+          "D016",
+          "D018",
+          "D019",
+          "D020",
+          "D021",
+          "D022",
+          "D023",
+          "D024",
+          "D025",
+          "D026",
+          "D027",
+          "D028",
+          "D029",
+          "D030",
+          "D031",
+          "D032",
+          "D033",
+          "D034",
+          "D035",
+          "D036",
+          "D037",
+          "D039",
+          "D041",
+          "D044"
+        ]
+      }
+    },
+    "units": {
+      "operational_errors": 0,
+      "categories": {
+        "lookup": {
+          "C": 10
+        },
+        "procedure": {
+          "C": 15,
+          "W": 2,
+          "P": 1
+        },
+        "identifier": {
+          "W": 1,
+          "C": 5
+        },
+        "multi_document": {
+          "C": 6,
+          "P": 4
+        },
+        "unsupported": {
+          "R": 8,
+          "W": 2
+        },
+        "ambiguous": {
+          "W": 2
+        },
+        "greeting": {
+          "G": 2
+        },
+        "public": {
+          "R": 2
+        }
+      },
+      "strict": 36,
+      "n": 44,
+      "partial": 5,
+      "formal": {
+        "correct": 10,
+        "false_refusal": 0,
+        "false_accept": 4,
+        "precision": 1.0,
+        "recall": 0.7143,
+        "f1": 0.8333
+      },
+      "combined": {
+        "correct": 10,
+        "false_refusal": 0,
+        "false_accept": 4,
+        "precision": 1.0,
+        "recall": 0.7143,
+        "f1": 0.8333
+      },
+      "semantic": [],
+      "legacy_vs_assisted": null,
+      "missing_facts": 1,
+      "incomplete_citations": 2,
+      "citation_recall": {
+        "mean": 0.969697,
+        "n": 44
+      },
+      "citation_precision": {
+        "mean": 0.920455,
+        "n": 44
+      },
+      "recall": {
+        "mean": 0.977273,
+        "n": 44
+      },
+      "calls": {
+        "attempts": 56,
+        "input_tokens": {
+          "known_sum": 22422,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 1113,
+          "missing": 0
+        }
+      },
+      "generation_ms": {
+        "p50": 1854.89,
+        "p95": 2925.63
+      },
+      "routing": {
+        "mean": 1.0,
+        "n": 60
+      },
+      "changed": [
+        "D045",
+        "D046",
+        "D048"
+      ],
+      "rule": "bf2c30d095b704216046179a12f7cea525c10d498bbb72fe7c0f074f41c1bf82",
+      "vs_extract": {
+        "better": [],
+        "worse": []
+      },
+      "vs_candidate": {
+        "better": [
+          "D005",
+          "D006",
+          "D009",
+          "D010",
+          "D012",
+          "D018",
+          "D020",
+          "D021",
+          "D025",
+          "D028",
+          "D029",
+          "D030",
+          "D032",
+          "D035",
+          "D039"
+        ],
+        "worse": [
+          "D013"
+        ]
+      }
+    }
+  },
+  "legacy_support_errors": 8
+}

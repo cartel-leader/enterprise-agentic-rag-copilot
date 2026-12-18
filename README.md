@@ -91,6 +91,10 @@ See [reproduction steps and metric definitions](evals/README.md#reproduce-the-de
 
 [Retrieval and graph ablations](evals/EXPERIMENTS.md) compare 11 retrieval settings and isolate routing, grading, rewriting, fallback and verification. At K = 4, hybrid ranking recovered every required fact on 43/44 answerable cases compared with 42/44 for dense retrieval. The smaller-chunk hybrid candidate ran at 3.10 s median latency with 28/44 answers marked correct by the local judge. It made only 2/14 expected refusals. These are development results. The serving defaults remain unchanged.
 
+## Evaluation reliability
+
+[Stage 10I](evals/reliability/README.md) separates changes to grading from changes to generation. Under a provisional AI review, the saved hybrid candidate scored 22/44 complete and Qwen3 sentence selection with a unit check scored 36/44. The latter refused 10/14 insufficient-evidence questions and none of the answerable questions. All results are development screens. Independent Groq review, human calibration and the holdout are pending. Ollama remains the serving default.
+
 ## Try retrieval without a provider account
 
 Use the repository root. Stop the app before opening its local database from another process. The dry run prints the target without touching storage. Provisioning downloads the pinned model if needed and creates an empty collection or validates the existing one.

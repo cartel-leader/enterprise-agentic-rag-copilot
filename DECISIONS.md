@@ -133,3 +133,11 @@ When the first KB grade is weak, removing rewriting with web disabled forces a r
 ## 025 — Require useful answers alongside correct refusals
 
 Check both how often unsupported questions are refused and how often answerable questions are blocked. The strict local verifier refused every unsupported case and 42 of 44 answerable cases. A bounded deletion pass did not restore enough useful answers. Keep these experiments outside the serving graph. The same small model also judged its own responses, so inspect disagreements before treating a difference as a gain.
+
+## 026 — Separate the evaluator from the answer graph
+
+The earlier model judge and assisted review disagreed on 20 of 44 candidate decisions. Preserve both views and require independent calibration before promotion. Keep remote evaluation opt-in with a separate credential, pinned fictional inputs, one provider, conservative persistent quotas and separate support and quality prompts. A human review worksheet hides model decisions. Invalid judgments remain missing.
+
+## 027 — Keep extraction and unit checks experimental
+
+On fixed development rankings, selecting source sentences improved citation coverage. The model still combined a cause with the wrong remedy and selected update frequency for a resolution question. An extra Boolean check rejected all proposed answers. The lightweight units rule improved refusal recall but cannot verify the requested meaning. Preserve the existing serving configuration until independent review and an actual end-to-end candidate run justify a change.

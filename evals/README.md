@@ -146,3 +146,7 @@ The aggregate [baseline](baseline.json) stores a digest of the prediction file m
 Eight support checks returned a different number of lists than answer sentences. Excluding them may bias the estimates. The 44 valid support outputs and the 44 answerable questions are different populations. The judge incorrectly marked both D046 and D049 supported. Avoid using these estimates as release gates without independent calibration.
 
 The graph made 193 model calls using 89,270 input tokens and 3,034 output tokens. The final judge pass made 104 calls using 53,392 input tokens and 1,251 output tokens. Totals exclude the abandoned judge experiment. All reported attempts had usage data. External API spend was zero. Timings come from one shared laptop run with warm embeddings. They do not estimate concurrent API latency.
+
+## Evaluation reliability
+
+See [Stage 10I](reliability/README.md) for the saved-answer audit, optional independent judge, calibration worksheet, controlled generation experiments and holdout protocol. The assisted review uses a separate rubric. The historical scores above are unchanged.

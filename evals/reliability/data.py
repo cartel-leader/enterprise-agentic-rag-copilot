@@ -30,7 +30,31 @@ def pinned(name):
     return path
 
 
+def screened(rows):
+    from evals.reliability.units import unit_gap
+
+    if run.digest(ROOT / "manifest.json") != MANIFEST:
+        raise ValueError("Dataset drift")
+    checked = dict(rows)
+    for case in load_cases():
+        row = rows[case.id]
+        if row["source"] == "private_kb" and unit_gap(case.question, row["answer"]):
+            checked[case.id] = dict(row, source="insufficient_evidence", answer=None, citations=[])
+    return checked
+
+
 def saved(system):
+    if system == "units":
+        path = OUT / "extract.db"
+        if (
+            path.is_symlink()
+            or run.digest(path)
+            != "9a2488c6ad0a4a03f00d35603cbf50c239e39d54553fd46742b61738007fde2f"
+        ):
+            raise ValueError("Unknown extraction run")
+        with closing(sqlite3.connect(path.as_uri() + "?immutable=1", uri=True)) as db:
+            rows = {k: json.loads(v) for k, v in db.execute("SELECT id,data FROM predictions")}
+        return screened(rows), {}
     if system not in {"candidate", "simple", "baseline"}:
         raise ValueError("Only frozen development runs")
     name = "candidate10.db" if system == "candidate" else "ablate10.db"

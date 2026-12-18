@@ -42,6 +42,8 @@ def compare(cfg, system, paths):
     answerable = {c.id for c in cases if c.evidence}
     ai = labels(system)
     tests = {"legacy": {i: int(v) for i, v in legacy.items() if v is not None}}
+    if not legacy:
+        tests.clear()
     results = {}
     items = list(samples(cfg, system))
     reviewed, grounded = (
@@ -110,14 +112,14 @@ def compare(cfg, system, paths):
         results[source] = (
             {name: agreement(truth, test) for name, test in tests.items()} if truth else None
         )
-    if "groq" in tests:
+    if "groq" in tests and "legacy" in tests:
         results["legacy_vs_groq"] = agreement(tests["legacy"], tests["groq"])
     return results
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("system", choices=["candidate", "simple", "baseline"])
+    parser.add_argument("system", choices=["candidate", "simple", "baseline", "units"])
     parser.add_argument("reports", type=Path, nargs="*")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:

@@ -10,8 +10,6 @@ from pathlib import Path
 
 from evals import metrics, run
 from evals.reliability.data import OUT, dataset, key, passages, pinned, saved
-from evals.reliability.sufficiency import apply
-from evals.reliability.units import unit_gap
 
 HERE = Path(__file__).parent
 SAMPLE = "001 003 005 008 011 012 018 023 034 035 040 045 046 047 050 052 055 059".split()
@@ -50,6 +48,12 @@ def refusals(pairs):
 
 
 def labels(system):
+    if system == "units":
+        values = labels("extract")
+        rows, _ = saved("units")
+        return {
+            i: "R" if r["source"] == "insufficient_evidence" else values[i] for i, r in rows.items()
+        }
     with open(HERE / "assisted.csv") as f:
         return {r["id"]: r[system] for r in csv.DictReader(f)}
 
@@ -178,18 +182,14 @@ def experiments(cfg):
         results[name]["review_input"] = key(
             {i: [p["answer"], p["citations"], p["source"], p["searches"]] for i, p in rows.items()}
         )
-    cases, _, _ = dataset(cfg, "extract")
-    screened = {}
-    screened_grades = labels("extract")
-    for case in cases:
-        row = extracts[case.id]
-        if row["source"] == "private_kb" and unit_gap(case.question, row["answer"]):
-            row = apply(row, False)
-            screened_grades[case.id] = "R"
-        screened[case.id] = row
+    screened, _ = saved("units")
+    screened_grades = labels("units")
     results["units"], strict["units"] = review(cfg, "extract", screened, None, screened_grades)
     results["units"]["changed"] = [i for i in screened if screened[i] != extracts[i]]
     results["units"]["rule"] = run.digest(HERE / "units.py")
+    pins = json.loads((HERE / "review_hashes.json").read_text())
+    if any(results[name]["review_input"] != value for name, value in pins.items()):
+        raise ValueError("Predictions changed. Re-review before scoring.")
     for name, ref in [
         ("units", "extract"),
         ("units", "candidate"),
