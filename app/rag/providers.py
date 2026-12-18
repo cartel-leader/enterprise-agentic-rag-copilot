@@ -1,15 +1,12 @@
 """One retry budget per graph node, independent of retrieval rewrites."""
 
 from dataclasses import dataclass
-from functools import cached_property
 from json import dumps
 from time import perf_counter, sleep
 from typing import Protocol
 
-import groq
 import httpx
-from langchain_groq import ChatGroq
-from pydantic import BaseModel, SecretStr, ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.core.config import Settings
 from app.core.exceptions import InvalidModelOutput, ProviderError, ProviderTimeout
@@ -59,34 +56,11 @@ class Ollama:
             raise InvalidModelOutput("Malformed Ollama response") from exc
 
 
-class Groq:
-    def __init__(self, settings: Settings):
-        self.settings = settings
-
-    @cached_property
-    def client(self):
-        return ChatGroq(
-            model=self.settings.groq_model,
-            temperature=0,
-            api_key=SecretStr(self.settings.groq_api_key),
-            timeout=self.settings.llm_timeout_seconds,
-            max_retries=0,
-        )
-
-    def complete(self, prompt: str, schema: type[BaseModel] | None) -> Reply:
-        client = self.client
-        if schema:
-            client = client.bind(response_format={"type": "json_object"})
-        message = client.invoke(prompt)
-        usage = message.usage_metadata or {}
-        return Reply(message.content, usage.get("input_tokens"), usage.get("output_tokens"))
-
-
 class Inference:
     def __init__(self, settings: Settings, provider: Provider | None = None):
         self.name = settings.llm_provider
-        self.model = settings.ollama_model if self.name == "ollama" else settings.groq_model
-        self.provider = provider or (Ollama(settings) if self.name == "ollama" else Groq(settings))
+        self.model = settings.ollama_model
+        self.provider = provider or Ollama(settings)
         self.retries = settings.llm_retries
 
     def invoke(self, node: str, prompt: str, schema: type[BaseModel] | None = None):
@@ -110,15 +84,15 @@ class Inference:
                     prompt += (
                         "\nThe previous response was invalid. Follow the requested format exactly."
                     )
-                except (httpx.TimeoutException, groq.APITimeoutError):
+                except httpx.TimeoutException:
                     outcome = "timeout"
                     error = ProviderTimeout(f"{node}: model request timed out")
-                except (httpx.HTTPStatusError, groq.APIStatusError) as exc:
+                except httpx.HTTPStatusError as exc:
                     status = exc.response.status_code
                     outcome = f"http_{status}"
                     error = ProviderError(f"{node}: provider returned HTTP {status}")
                     retryable = status in (408, 429) or status >= 500
-                except (httpx.RequestError, groq.APIConnectionError):
+                except httpx.RequestError:
                     outcome = "unavailable"
                     error = ProviderError(f"{node}: model service unavailable")
                 finally:

@@ -60,7 +60,7 @@ HF_HUB_OFFLINE=1 TEST_MINILM=1 uv run --locked pytest -q
 
 ## Check the evaluation dataset
 
-The [Aurevix evaluation set](evals/README.md) contains 60 development and 40 held-out cases. The 114 labeled evidence spans point to exact passages in the sample guides. These are synthetic, source-checked cases pending independent human review.
+The [Aurevix evaluation set](evals/README.md) contains 60 development and 40 held-out cases. The 114 labeled evidence spans point to exact passages in the sample guides. These are synthetic, source-checked cases.
 
 ```bash
 uv run --locked --offline python -m scripts.validate_dataset --inspect-dev D035
@@ -85,7 +85,7 @@ One sequential run on an 8 GB Apple M2 used local MiniLM, Qdrant, recursive chun
 
 The router sent every question to the KB, including both greetings. Five refusals occurred even though the last search contained every required fact. On D046 the model answered “five” to a question about lock duration. The handbook specifies five failed login attempts and gives no duration. These are reasons to inspect evidence grading, refusal behavior and generation before increasing K.
 
-See [reproduction steps and metric definitions](evals/README.md#reproduce-the-development-run) and [aggregate results](evals/baseline.json). The same local model graded its own answers. Treat those estimates as diagnostics pending independent review.
+See [reproduction steps and metric definitions](evals/README.md#reproduce-the-development-run) and [aggregate results](evals/baseline.json). The same local model graded its own answers. Treat those estimates as diagnostics.
 
 ## Controlled development experiments
 
@@ -93,7 +93,7 @@ See [reproduction steps and metric definitions](evals/README.md#reproduce-the-de
 
 ## Evaluation reliability
 
-[Stage 10I](evals/reliability/README.md) separates changes to grading from changes to generation. Under a provisional AI review, the saved hybrid candidate scored 22/44 complete and Qwen3 sentence selection with a unit check scored 36/44. The latter refused 10/14 insufficient-evidence questions and none of the answerable questions. All results are development screens. Independent Groq review, human calibration and the holdout are pending. Ollama remains the serving default.
+[Stage 10I](evals/reliability/README.md) separates changes to grading from changes to generation. Under a provisional AI review, the saved hybrid candidate scored 22/44 complete and Qwen3 sentence selection with a unit check scored 36/44. The latter refused 10/14 insufficient-evidence questions and none of the answerable questions. All results are development screens. Holdout inference remains separate. Ollama remains the serving default.
 
 ## Try retrieval without a provider account
 
@@ -147,7 +147,7 @@ HF_HUB_OFFLINE=1 TEST_MINILM=1 TEST_OLLAMA=1 uv run --locked --offline pytest -q
 
 Set `GRADING_ENABLED=false` to skip KB grading or `REWRITE_ENABLED=false` to skip rewrites. Empty results still require recovery or abstention. `MAX_RETRIES` limits rewrites. `LLM_RETRIES` separately limits provider retries. `QUERY_TIMEOUT_SECONDS` bounds how long the caller waits. An in-flight operation can finish in the background. Capacity is limited to four outstanding operations per process.
 
-Groq is opt-in and receives prompts and evidence. Tavily is disabled by default. With `WEB_ENABLED=true` and a Tavily key, only the two approved questions in `app/rag/policy.py` can trigger fixed public search phrases. Vendor calls can incur charges. The upload handler checks file size after multipart parsing, so enforce a request limit at the proxy before deployment.
+Tavily is disabled by default. With `WEB_ENABLED=true` and a Tavily key, only the two approved questions in `app/rag/policy.py` can trigger fixed public search phrases. Vendor calls can incur charges. The upload handler checks file size after multipart parsing, so enforce a request limit at the proxy before deployment.
 
 ### HTTP API
 
@@ -170,7 +170,7 @@ curl -X POST http://127.0.0.1:8080/query \
   -d '{"question":"How do I connect to the company VPN?"}'
 ```
 
-Readiness checks the query key configuration, SQLite write lock, Ollama model details and a local search for at least one visible KB chunk. A cold MiniLM load can exceed the three-second wait. Callers share the pending check and its result for five seconds after completion. Ollama does not generate text during the probe. Remote inference and retrieval integrations report `configured` because probes skip remote calls. Langfuse is optional.
+Readiness checks the query key configuration, SQLite write lock, Ollama model details and a local search for at least one visible KB chunk. A cold MiniLM load can exceed the three-second wait. Callers share the pending check and its result for five seconds after completion. Ollama does not generate text during the probe. Remote retrieval integrations report `configured` because probes skip remote calls. Langfuse is optional.
 
 Each response includes `X-Trace-ID`. API errors carry `code`, `message` and `trace_id`. A 401 indicates an invalid or missing key. Fix the payload on 422. A 429 includes `Retry-After` when all query slots are in use. A 503 signals unavailability, a 504 indicates a timeout and a 500 indicates an unexpected failure. Insufficient evidence is a successful 200 response with `source_used=insufficient_evidence`.
 

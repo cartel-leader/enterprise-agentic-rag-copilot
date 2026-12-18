@@ -1,6 +1,5 @@
 from unittest.mock import Mock
 
-import groq
 import httpx
 import pytest
 from fakes.providers import ScriptedModel
@@ -67,10 +66,6 @@ def test_malformed_ollama_responses(offline_settings, monkeypatch, data):
     [
         (httpx.ReadTimeout("sensitive"), ProviderTimeout),
         (httpx.ConnectError("sensitive"), ProviderError),
-        (
-            groq.APITimeoutError(request=httpx.Request("POST", "https://example.invalid")),
-            ProviderTimeout,
-        ),
     ],
 )
 def test_bounded_retries(offline_settings, exception, expected):
@@ -99,7 +94,6 @@ def test_http_failures(offline_settings, status, attempts):
 @pytest.mark.parametrize(
     "values",
     [
-        dict(llm_provider="groq"),
         dict(llm_provider="unknown"),
         dict(llm_retries=3),
         dict(llm_timeout_seconds=0),
@@ -109,27 +103,6 @@ def test_http_failures(offline_settings, status, attempts):
 def test_config_rejects_invalid_provider_settings(values):
     with pytest.raises(ValidationError):
         Settings(_env_file=None, **values)
-
-
-def test_groq_json_and_text(monkeypatch):
-    settings = Settings(
-        _env_file=None, llm_provider="groq", groq_api_key="dummy", llm_timeout_seconds=17
-    )
-    constructor = Mock()
-    monkeypatch.setattr(providers, "ChatGroq", constructor)
-    client = constructor.return_value
-    client.bind.return_value.invoke.return_value = Mock(
-        content='{"route":"direct"}', usage_metadata={"input_tokens": 7, "output_tokens": 3}
-    )
-    client.invoke.return_value = Mock(content="Hello", usage_metadata=None)
-    llm = Inference(settings)
-    route, calls = llm.invoke("route", "Hi", RouteDecision)
-    assert route.route == "direct" and calls[0]["input_tokens"] == 7
-    client.bind.assert_called_once_with(response_format={"type": "json_object"})
-    assert constructor.call_args.kwargs["max_retries"] == 0
-    assert constructor.call_args.kwargs["timeout"] == 17
-    text, calls = llm.invoke("direct", "Hi")
-    assert text == "Hello" and calls[0]["output_tokens"] is None
 
 
 def test_graph_injects_provider_and_keeps_per_request_usage(offline_settings):

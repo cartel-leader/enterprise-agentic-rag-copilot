@@ -1,6 +1,6 @@
 # Aurevix IT support evaluation set v1.0.0
 
-This English-language dataset contains 100 synthetic cases about a fictional enterprise. It covers the ten Markdown files in [the sample KB](../data/sample_kb). The cases were AI-authored and checked against the source text. Independent human review is pending. Use the set for controlled engineering experiments. It does not estimate performance on real employee traffic.
+This English-language dataset contains 100 synthetic cases about a fictional enterprise. It covers the ten Markdown files in [the sample KB](../data/sample_kb). The cases were AI-authored and checked against the source text. Use the set for controlled engineering experiments. It does not estimate performance on real employee traffic.
 
 ## Inspect a development case
 
@@ -58,14 +58,7 @@ The integrity check reconstructs each fact from the union of chunk intervals and
 
 The [manifest](manifest.json) pins source and label file hashes. Git tracks LF line endings for those files. The checks detect unreviewed edits relative to the manifest. The manifest is versioned alongside the data and is not a cryptographic signature.
 
-## Review and change protocol
-
-For an independent review, have a reviewer who is separate from model tuning read each question against the frozen guides. Record the version, case ID, reviewer, date, decision and correction needed. Check all of the following before marking a row verified.
-
-- Can the question be answered without an unstated assumption? For abstentions, search all ten guides for alternative support.
-- Do the required quotes justify every reference claim, including negation, units, exceptions and role names? Check whether any label is unnecessary.
-- For multi-document cases, would removing one guide leave a required part unanswered? For identifier cases, verify the similar code is actually inapplicable.
-- Check for paraphrases or duplicated intents across splits. The validator checks normalized string duplicates and source overlap, not semantic equivalence.
+## Dataset changes
 
 For a revision, preserve existing IDs where meaning is unchanged. Recheck affected facts and negative cases, update the release version and manifest, update the version and distribution tests, and run the validator again. Changing a guide can turn an unsupported question into an answerable one. Do not compare results across releases as if the questions and evidence were identical.
 
@@ -143,10 +136,10 @@ The aggregate [baseline](baseline.json) stores a digest of the prediction file m
 | Sentence faithfulness | 90.91% | 44 KB answers with valid support output |
 | Citation precision | 64.20% | 44 KB answers with valid support output |
 
-Eight support checks returned a different number of lists than answer sentences. Excluding them may bias the estimates. The 44 valid support outputs and the 44 answerable questions are different populations. The judge incorrectly marked both D046 and D049 supported. Avoid using these estimates as release gates without independent calibration.
+Eight support checks returned a different number of lists than answer sentences. Excluding them may bias the estimates. The 44 valid support outputs and the 44 answerable questions are different populations. The judge incorrectly marked both D046 and D049 supported. Use these estimates for diagnosis only.
 
 The graph made 193 model calls using 89,270 input tokens and 3,034 output tokens. The final judge pass made 104 calls using 53,392 input tokens and 1,251 output tokens. Totals exclude the abandoned judge experiment. All reported attempts had usage data. External API spend was zero. Timings come from one shared laptop run with warm embeddings. They do not estimate concurrent API latency.
 
 ## Evaluation reliability
 
-See [Stage 10I](reliability/README.md) for the saved-answer audit, optional independent judge, calibration worksheet, controlled generation experiments and holdout protocol. The assisted review uses a separate rubric. The historical scores above are unchanged.
+See [Stage 10I](reliability/README.md) for the saved-answer audit, controlled generation experiments and holdout protocol. The assisted review uses a separate rubric. The historical scores above are unchanged.

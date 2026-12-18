@@ -18,14 +18,13 @@ class Settings(BaseSettings):
     langfuse_public_key: SecretStr = SecretStr("")
     langfuse_secret_key: SecretStr = SecretStr("")
     langfuse_base_url: str = "https://cloud.langfuse.com"
-    llm_provider: Literal["ollama", "groq"] = "ollama"
+    llm_provider: Literal["ollama"] = "ollama"
     ollama_base_url: Literal["http://127.0.0.1:11434", "http://host.docker.internal:11434"] = (
         "http://127.0.0.1:11434"
     )
     ollama_model: str = Field("llama3.2:3b", min_length=1)
     llm_timeout_seconds: int = Field(60, ge=1, le=300)
     llm_retries: int = Field(1, ge=0, le=2)
-    groq_api_key: str = ""
     tavily_api_key: str = ""
     vector_backend: Literal["qdrant", "pinecone"] = "qdrant"
     qdrant_path: Path = BASE_DIR / "data" / "qdrant"
@@ -38,7 +37,6 @@ class Settings(BaseSettings):
     embedding_revision: str = Field(
         "1110a243fdf4706b3f48f1d95db1a4f5529b4d41", pattern=r"^[0-9a-f]{40}$"
     )
-    groq_model: str = "llama-3.3-70b-versatile"
     chunk_size: int = Field(900, gt=0)
     chunk_overlap: int = Field(120, ge=0)
     chunk_strategy: Literal["recursive", "section"] = "recursive"
@@ -57,9 +55,7 @@ class Settings(BaseSettings):
     upload_dir: str = str(BASE_DIR / "uploads")
     sample_kb_dir: str = str(BASE_DIR / "data" / "sample_kb")
 
-    @field_validator(
-        "query_api_key", "admin_api_key", "groq_api_key", "tavily_api_key", "pinecone_api_key"
-    )
+    @field_validator("query_api_key", "admin_api_key", "tavily_api_key", "pinecone_api_key")
     @classmethod
     def discard_placeholders(cls, value: str) -> str:
         value = value.strip()
@@ -68,7 +64,6 @@ class Settings(BaseSettings):
             "replace-with-strong-random-secret",
             "your_secret_admin_key",
             "your_query_api_key",
-            "your_groq_api_key",
             "your_pinecone_api_key",
             "your_tavily_api_key",
         }:
@@ -85,11 +80,7 @@ class Settings(BaseSettings):
     def validate_backend(self):
         if self.query_api_key and self.query_api_key == self.admin_api_key:
             raise ConfigurationError("Use separate query and admin keys")
-        if self.llm_provider == "groq" and not self.groq_api_key:
-            raise ConfigurationError("GROQ_API_KEY is required when using Groq")
-        if self.llm_provider == "ollama" and self.ollama_model.lower().endswith(
-            ("-cloud", ":cloud")
-        ):
+        if self.ollama_model.lower().endswith(("-cloud", ":cloud")):
             raise ConfigurationError("Choose a local Ollama model")
         if self.vector_backend == "pinecone" and not self.pinecone_api_key:
             raise ConfigurationError("PINECONE_API_KEY is required for the Pinecone backend")

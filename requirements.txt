@@ -41,7 +41,6 @@ anyio==4.16.0 \
     --hash=sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb \
     --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
     # via
-    #   groq
     #   httpx
     #   httpx2
     #   langsmith
@@ -132,7 +131,6 @@ distro==1.9.0 \
     --hash=sha256:2fa77c6fd8940f116ee1d6b94a2f90b13b5ea8d019b98bc8bafdcabcdd9bdbed \
     --hash=sha256:7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2
     # via
-    #   groq
     #   langsmith
     #   openai
 fastapi==0.115.14 \
@@ -178,12 +176,6 @@ googleapis-common-protos==1.76.0 \
     --hash=sha256:59e13344a9f3651aa201a03e2bee815a3bf43a4baf1f9ff8a9b62a840ce25fac \
     --hash=sha256:71db0e44a1d4c2dd024ebad44ca67129cc1e2892e4861df466764749d5ef8642
     # via opentelemetry-exporter-otlp-proto-http
-groq==0.37.1 \
-    --hash=sha256:7353d6dfb60834fd7aacbb86af106e2dc2aeaff6d0edd65fb2fd0f16bd39314c \
-    --hash=sha256:b49f8c8898c55eaec9f71f1342f3fcacc9560d67a08ce5f35fbfb84e8dacd3da
-    # via
-    #   enterprise-it-support-rag
-    #   langchain-groq
 grpcio==1.86.1 \
     --hash=sha256:131a07de6461adb7fdeaaaa2a22545f63533fcd628685b2e72dd3e023e1af98e \
     --hash=sha256:1918f5b095421fe5f24e9a3e6f125a7d5740ea23a4aa47d3c414c4a3135959e5 \
@@ -252,7 +244,6 @@ httpx==0.29.0 \
     --hash=sha256:700928ee6c1f4213795e67c47eba8f8553639069fea89199f71d654e38edc593
     # via
     #   enterprise-it-support-rag
-    #   groq
     #   langchain-pinecone
     #   langfuse
     #   langgraph-sdk
@@ -339,7 +330,6 @@ langchain-core==0.3.86 \
     #   enterprise-it-support-rag
     #   langchain
     #   langchain-community
-    #   langchain-groq
     #   langchain-huggingface
     #   langchain-openai
     #   langchain-pinecone
@@ -348,10 +338,6 @@ langchain-core==0.3.86 \
     #   langgraph
     #   langgraph-checkpoint
     #   langgraph-prebuilt
-langchain-groq==0.3.8 \
-    --hash=sha256:468d1045f9ca9815f55976535dd082a8d08a21068458f0efe0bb364a1a460779 \
-    --hash=sha256:d7ef98c23f1f4fc9e9e21cddd4e155f3dc989fbe1ff6fefeb52c49c870876219
-    # via enterprise-it-support-rag
 langchain-huggingface==0.2.0 \
     --hash=sha256:609acbfbade749bffa22acffd46d9e924a58e96cc59215d0562b8e9215b210f5 \
     --hash=sha256:eed1fdfe51d16d761499fa754491a1a4dcb61798c1e5516335071d1dad852a41
@@ -719,7 +705,6 @@ pydantic==2.14.4 \
     # via
     #   enterprise-it-support-rag
     #   fastapi
-    #   groq
     #   langchain
     #   langchain-core
     #   langchain-pinecone
@@ -916,7 +901,6 @@ sniffio==1.3.1 \
     --hash=sha256:2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2 \
     --hash=sha256:f4324edc670a0f49750a81b895f35c3adb843cca46f0530f79fc1babb23789dc
     # via
-    #   groq
     #   langsmith
     #   openai
 sqlalchemy==2.1.10 \
@@ -1035,7 +1019,6 @@ typing-extensions==4.16.0 \
     #   aiosignal
     #   anyio
     #   fastapi
-    #   groq
     #   grpcio
     #   httpx2
     #   huggingface-hub

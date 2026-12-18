@@ -18,16 +18,15 @@ def check_dependencies(settings: Settings) -> bool:
     if not settings.query_api_key:
         return False
     check_database()
-    if settings.llm_provider == "ollama":
-        response = httpx.post(
-            f"{settings.ollama_base_url}/api/show",
-            json={"model": settings.ollama_model},
-            timeout=2,
-            trust_env=False,
-        )
-        response.raise_for_status()
-        if not response.json().get("details"):
-            return False
+    response = httpx.post(
+        f"{settings.ollama_base_url}/api/show",
+        json={"model": settings.ollama_model},
+        timeout=2,
+        trust_env=False,
+    )
+    response.raise_for_status()
+    if not response.json().get("details"):
+        return False
     # Never spend remote quota on a public probe. Settings validates remote keys.
     return settings.vector_backend != "qdrant" or bool(retrieve("readiness check"))
 

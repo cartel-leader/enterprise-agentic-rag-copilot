@@ -1,4 +1,4 @@
-"""Score assisted review and export a blind development worksheet."""
+"""Score frozen AI-assisted development runs."""
 
 import csv
 import json
@@ -9,10 +9,9 @@ from contextlib import closing
 from pathlib import Path
 
 from evals import metrics, run
-from evals.reliability.data import OUT, dataset, key, passages, pinned, saved
+from evals.reliability.data import OUT, dataset, key, pinned, saved
 
 HERE = Path(__file__).parent
-SAMPLE = "001 003 005 008 011 012 018 023 034 035 040 045 046 047 050 052 055 059".split()
 
 
 def agreement(reference, test):
@@ -108,43 +107,6 @@ def review(cfg, system, rows, old, grades):
     return report, strict
 
 
-def worksheet(cfg):
-    cases, docs, _ = dataset(cfg, "candidate")
-    rows, _ = saved("candidate")
-    dest = OUT / "human.csv"
-    if dest.exists():
-        return
-    with dest.open("x", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(
-            [
-                "id",
-                "question",
-                "answer",
-                "passages",
-                "human_supported_yes_no",
-                "reference",
-                "human_label",
-                "notes",
-            ]
-        )
-        for c in cases:
-            if c.id[1:] in SAMPLE:
-                p = rows[c.id]
-                w.writerow(
-                    [
-                        c.id,
-                        c.question,
-                        p["answer"] or "[formal refusal]",
-                        json.dumps(passages(p, docs)),
-                        "",
-                        c.reference or "[insufficient evidence]",
-                        "",
-                        "",
-                    ]
-                )
-
-
 def experiments(cfg):
     results = {}
     strict = {}
@@ -210,7 +172,6 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         cfg = run.configure(Path(tmp))
-        worksheet(cfg)
         print(
             json.dumps(
                 dict(

@@ -44,9 +44,7 @@ SQLite and the vector store cannot commit together. Before an upsert, record whi
 
 ## 010 — Run inference locally by default
 
-The graph used to construct a Groq client directly. It now accepts an inference service so the same nodes can run against Ollama, Groq or a test double. The default uses llama3.2:3b on loopback. Start Ollama with `OLLAMA_NO_CLOUD=1 ollama serve` for local testing. Groq requires explicit selection and a key. A local failure never switches providers. Web search is a separate integration.
-
-Ollama accepts a schema and Groq uses JSON mode. Validate both with the same Pydantic model before routing. Each node shares one retry budget across transient failures and invalid output. Disable nested SDK retries to keep the call count predictable. A retrieval rewrite has its own budget because it changes the search query. Record token counts per attempt when available and leave missing counts unknown.
+Ollama runs local inference with an injectable test double. Use `OLLAMA_NO_CLOUD=1 ollama serve` to serve the cached model. Validate structured responses with Pydantic before routing. Each node shares one retry budget across transient failures and invalid output. Disable nested SDK retries to keep the call count predictable. A retrieval rewrite has its own budget because it changes the search query. Record token counts per attempt when available and leave missing counts unknown.
 
 ## 011 — Keep private retries local
 
@@ -106,7 +104,7 @@ Keep the collection, manifest and audit database in one named volume and the rep
 
 A change in chunk size, overlap or strategy changes chunk IDs. Label each required fact with a stable name, file, section and exact quotation. Resolve its character offsets against the file version before mapping it to chunks. Reject missing, duplicated or moved evidence. An identifier distractor and its correct counterpart may appear in one chunk. Preserve the distinction at the fact level.
 
-The ten guides are intentionally fictional. Error codes with similar digits test precision and missing policy details test abstention. Structural validation cannot establish semantic correctness. Independent human review remains pending.
+The ten guides are intentionally fictional. Error codes with similar digits test precision and missing policy details test abstention. Structural validation cannot establish semantic correctness.
 
 ## 020 — Reserve topics for a final evaluation
 
@@ -136,8 +134,8 @@ Check both how often unsupported questions are refused and how often answerable 
 
 ## 026 — Separate the evaluator from the answer graph
 
-The earlier model judge and assisted review disagreed on 20 of 44 candidate decisions. Preserve both views and require independent calibration before promotion. Keep remote evaluation opt-in with a separate credential, pinned fictional inputs, one provider, conservative persistent quotas and separate support and quality prompts. A human review worksheet hides model decisions. Invalid judgments remain missing.
+The earlier model judge and assisted review disagreed on 20 of 44 candidate decisions. Keep the two estimates separate and use model grades for diagnosis. The regression checks use repeatable local decisions and require no inference credential.
 
 ## 027 — Keep extraction and unit checks experimental
 
-On fixed development rankings, selecting source sentences improved citation coverage. The model still combined a cause with the wrong remedy and selected update frequency for a resolution question. An extra Boolean check rejected all proposed answers. The lightweight units rule improved refusal recall but cannot verify the requested meaning. Preserve the existing serving configuration until independent review and an actual end-to-end candidate run justify a change.
+On fixed development rankings, selecting source sentences improved citation coverage. The model still combined a cause with the wrong remedy and selected update frequency for a resolution question. An extra Boolean check rejected all proposed answers. The lightweight units rule improved refusal recall but cannot verify the requested meaning. Preserve the existing serving configuration until an end-to-end candidate run justifies a change.

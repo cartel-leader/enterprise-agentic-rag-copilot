@@ -50,7 +50,7 @@ def ready(request: Request) -> Ready:
     return Ready(
         status="ready",
         retrieval="checked" if settings.vector_backend == "qdrant" else "configured",
-        inference="checked" if settings.llm_provider == "ollama" else "configured",
+        inference="checked",
     )
 
 

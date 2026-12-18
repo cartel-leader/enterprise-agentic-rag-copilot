@@ -138,7 +138,7 @@ def test_report_requires_separate_holdout_opt_in(tmp_path):
 def test_evaluation_isolates_local_settings(monkeypatch, tmp_path):
     monkeypatch.setattr(run.os, "environ", run.os.environ.copy())
     monkeypatch.setattr(run.Settings, "model_config", run.Settings.model_config.copy())
-    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("LLM_PROVIDER", "invalid")
     monkeypatch.setenv("VECTOR_BACKEND", "pinecone")
     monkeypatch.setenv("WEB_ENABLED", "true")
     monkeypatch.setenv("LANGFUSE_ENABLED", "true")

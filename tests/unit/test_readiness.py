@@ -32,20 +32,18 @@ def test_local_probe_checks_model_and_visible_chunks(dependencies):
     assert search.call_count == 2
 
 
-def test_missing_key_and_remote_providers_do_no_network_work(dependencies):
+def test_missing_key_blocks_probe_and_remote_index_is_skipped(dependencies):
     database, model, search = dependencies
     assert not readiness.check_dependencies(Settings())
     database.assert_not_called()
     assert readiness.check_dependencies(
         Settings(
             query_api_key="test",
-            llm_provider="groq",
-            groq_api_key="fake",
             vector_backend="pinecone",
             pinecone_api_key="fake",
         )
     )
-    model.assert_not_called()
+    model.assert_called_once()
     search.assert_not_called()
 
 
