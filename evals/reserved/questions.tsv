@@ -1,0 +1,60 @@
+lookup	I want to book a Lantern booth. Where do I book and what number is required?	studio.2
+procedure	How long do we get in Lantern and can somebody add time to the reservation?	studio.3
+procedure	One speaker is joining our Lantern recording from home. What must happen before we connect?	studio.4
+lookup	Is my unopened water bottle allowed inside a Lantern booth?	studio.5
+identifier	My Lantern screen says LT-62. What's broken and how do I recover?	studio.6
+identifier	LT-26 during setup. Which control do I need and why?	studio.7
+procedure	How do I make a repeating Lantern reservation, including sign-off and notification?	studio.8
+procedure	We're done recording in Lantern. How do we leave the booth and headset?	studio.9
+lookup	Where do I put the footage exported from a Lantern session?	studio.10
+lookup	Which two details do we need to create a FrameShelf project?	archive.2
+lookup	How does FrameShelf retention differ for raw recordings versus approved masters?	archive.3
+procedure	Who is authorized to publish a FrameShelf master and what must be done beforehand?	archive.4 archive.5
+lookup	Can our named editor approve making a public FrameShelf recording link?	archive.6
+identifier	FrameShelf gave me FS-90 when publishing. What does it signify and what should I do?	archive.7
+identifier	Why is FS-09 showing up and when can I preview the file?	archive.8
+procedure	What does the editor have to send, and to whom, to put an embargo on a FrameShelf asset?	archive.9
+lookup	What format will I get if I export from FrameShelf without changing settings?	archive.10
+lookup	Which team gets a Media request in PatchDock?	dispatch.2
+procedure	Under what condition can I cancel my own PatchDock request?	dispatch.4
+procedure	My PatchDock request was closed yesterday. What is needed to reopen it and what is the deadline?	dispatch.5
+identifier	I got PD-50 in PatchDock. Should I create a second request or do something else?	dispatch.6
+identifier	PD-05 on a repair submission. Who do I ask for help and what must they fix?	dispatch.7
+procedure	What should a technician record and which status should they select if repair parts are needed?	dispatch.8
+lookup	Can a critical repair jump the PatchDock queue without approval?	dispatch.10
+procedure	Where are the Cairn lockers and how do I unlock one?	lockers.2 lockers.3
+procedure	How long is my Cairn code good for, and what do I do if I've missed the deadline?	lockers.4 lockers.5
+lookup	A colleague is collecting my Cairn part for me. What should she bring?	lockers.6
+identifier	Cairn reports CL-32. What is the cause and safe next action?	lockers.7
+identifier	Badge issue CL-23 at a locker. What happened and how do I fix it?	lockers.8
+lookup	Where should a faulty part go after I replace it at Cairn?	lockers.9
+multi_document	Where should I export my Lantern video and what format does FrameShelf normally export?	studio.10 archive.10
+multi_document	The Lantern headset is broken. Where should the last user report it and which team handles that category?	studio.12 dispatch.2
+multi_document	FrameShelf import failed. Where do I log this, what do I attach and which team receives it?	archive.11 dispatch.2
+multi_document	A repair needs replacement parts. Who sends the pickup code and how long is it valid at Cairn?	dispatch.9 lockers.4
+multi_document	I opened an empty Cairn locker. What evidence do I collect, where do I report it and which hardware details are mandatory?	lockers.10 dispatch.3
+multi_document	Where do I collect replacement parts after Dispatch sends the code and how do I open the locker?	dispatch.9 lockers.2 lockers.3
+unsupported	What is the hourly rental price of the Lantern recording booth?	-
+unsupported	How many people are permitted inside one Lantern booth?	-
+unsupported	Which microphone manufacturer supplies Lantern?	-
+unsupported	How do I fix LT-92 in Lantern?	-
+unsupported	What time does Studio Services reception close on Sunday?	-
+unsupported	What is the maximum file size accepted for FrameShelf imports?	-
+unsupported	Can I publish a FrameShelf master in 8K resolution?	-
+unsupported	Which countries are available as FrameShelf audience regions?	-
+unsupported	What is the email address of Rights Operations?	-
+unsupported	Is there a FrameShelf discount for student editors?	-
+unsupported	How many minutes does the AV Response team have to acknowledge a Media request?	-
+unsupported	Who is the current duty manager for PatchDock emergencies?	-
+unsupported	Why does PatchDock return PD-55?	-
+unsupported	What is the maximum attachment count per repair ticket?	-
+unsupported	Can a PatchDock repair be paid for with a personal credit card?	-
+unsupported	What is the weight limit for a part in the Cairn locker?	-
+unsupported	What is the phone number for Facilities when a locker door jams?	-
+unsupported	When will a new bank of Cairn lockers open on level five?	-
+ambiguous	Can I cancel it now?	-
+ambiguous	Where does the code go?	-
+ambiguous	The status changed this morning. Who should I tell?	-
+ambiguous	Which of the two files should I keep longer?	-
+ambiguous	Can my colleague handle the approval for me?	-
+ambiguous	I see a warning with two digits. How do I clear it?	-

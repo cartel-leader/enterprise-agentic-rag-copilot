@@ -2,3 +2,4 @@
 data/sample_kb/*.md text eol=lf
 evals/*.json text eol=lf
 evals/*.jsonl text eol=lf
+evals/reserved/* text eol=lf
