@@ -6,5 +6,13 @@
 !static/css/style.css
 !static/js/app.js
 !templates/index.html
+!data/sample_kb/change_control.md
+!data/sample_kb/collaboration.md
 !data/sample_kb/company_handbook.md
+!data/sample_kb/device_lifecycle.md
+!data/sample_kb/identity_recovery.md
+!data/sample_kb/incident_response.md
+!data/sample_kb/network_printing.md
+!data/sample_kb/remote_access.md
 !data/sample_kb/service_runbook.md
+!data/sample_kb/storage_recovery.md
