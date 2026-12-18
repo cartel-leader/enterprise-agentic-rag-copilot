@@ -8,20 +8,21 @@ from app.rag import selection
 from app.rag.hybrid import BM25, fuse
 from app.rag.providers import Inference, Reply
 from app.rag.retrieval import Evidence
-from app.rag.workflow import build_graph
 from evals import metrics, run
 from evals.regression import replay
 from evals.reliability import data
 
 
-def evaluate():
-    cfg = Settings(
-        _env_file=None,
+def evaluate(checks=True):
+    from app.rag.workflow import build_graph
+
+    cfg = Settings.model_construct(
         ollama_model="qwen3:4b",
         chunk_size=450,
         web_enabled=False,
         rewrite_enabled=False,
         verify_selection=False,
+        evidence_checks=checks,
     )
     cases, docs, facts = data.dataset(cfg, "units")
     snapshot = replay()
@@ -82,6 +83,7 @@ def evaluate():
 
 
 if __name__ == "__main__":
+    Settings.model_config["env_file"] = None
     from evals.regression import check
 
     result = evaluate()

@@ -1,5 +1,7 @@
 # Stage 10I · Evaluation reliability and answer quality
 
+> Historical evaluation. The original holdout was subsequently inspected. See the [new release evaluation](../RELEASE.md) for Qwen serving results and the separate challenge. The legacy prediction CLI explicitly uses Llama and 900-character chunks.
+
 **Status** · Local development screening complete. No production promotion, final freeze or holdout inference. All numbers below come from the 60 synthetic development cases. See the [rubric](RUBRIC.md), [provisional AI labels](assisted.csv) and [aggregate measurements](results.json).
 
 ## First audit the measurement

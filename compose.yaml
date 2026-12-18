@@ -20,6 +20,7 @@ services:
     <<: *runtime
     build: .
     environment:
+      CHUNK_SIZE: ${CHUNK_SIZE:-450}
       HF_HUB_OFFLINE: ${RAG_SETUP_OFFLINE:-0}
     command: ["python", "-m", "scripts.bootstrap"]
 
@@ -33,6 +34,9 @@ services:
       QUERY_API_KEY: ${QUERY_API_KEY:?Set QUERY_API_KEY before starting Compose}
       ADMIN_API_KEY: ${ADMIN_API_KEY:-}
       OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
+      CHUNK_SIZE: ${CHUNK_SIZE:-450}
+      VERIFY_SELECTION: ${VERIFY_SELECTION:-false}
       MAX_CONCURRENT_QUERIES: "1"
     ports:
       - "127.0.0.1:${RAG_PORT:-8080}:8080"

@@ -4,6 +4,16 @@
 
 Run commands from the repository root, not from this directory. See [.env.example](../.env.example) for available settings. Use the quickstart with local defaults before opting into any remote integration.
 
+## Model and index migration
+
+A clean setup uses `OLLAMA_MODEL=qwen3:4b`, `CHUNK_SIZE=450`, `CHUNK_OVERLAP=120` and four final passages. Install weights once with `ollama pull qwen3:4b`. On the 8 GB Mac, set `OLLAMA_MAX_LOADED_MODELS=1` and `OLLAMA_NUM_PARALLEL=1` before starting Ollama. Run only one evaluation at a time with Docker stopped. The live test suite also needs `ollama pull llama3.2:3b`.
+
+1. Stop the service and back up the store and manifest together. Export `OLLAMA_MODEL=qwen3:4b CHUNK_SIZE=450` in both native setup and serving shells if an older .env overrides them. Run `uv run --locked python -m scripts.bootstrap` for the bundled guides. Rerun original imports and uploads for any custom sources. The splitter fingerprint triggers replacement. Do not discard the manifest.
+2. For Compose, restart with `docker compose up -d --build --wait` after stopping the previous stack. The setup and API share the chunk size. Keep the existing volumes. Retry readiness after a cold model load.
+3. For rollback set `OLLAMA_MODEL=llama3.2:3b`. This switches to dense search, model routing and free generation. To reproduce the older chunk layout also export `CHUNK_SIZE=900` and reindex before restarting. Do not compare results across mixed indexes.
+
+Qwen uses a non-thinking 4096-token context with 512 output tokens. Long uploads, oversized top K and long questions can exceed this budget. Keep the validated settings. `EVIDENCE_CHECKS` enables extra diagnostic binding and attribute checks by default. Basic identifier, unit and citation checks still apply if disabled. `VERIFY_SELECTION=true` adds a model call on accepted extracts if grading is enabled. The extra verifier did not help on development.
+
 ## Run the tests locally
 
 From the repository root, use Python 3.11 and [uv](https://docs.astral.sh/uv/). The first install downloads packages, including PyTorch. The offline tests use temporary stores and scripted models. No model download or API key is required.
@@ -52,7 +62,7 @@ bash ci/image.sh
 2. After checks pass, build the CPU image and run isolated smoke tests for user permissions, packaged content, health and authentication.
 3. On successful main pushes, download the build inputs and SHA-256 checksum from the run summary within one day. Verify with `shasum -a 256 -c rag-build.tar.gz.sha256` before extracting. The workflow delivers source for rebuilding the tested image. Deployment remains manual.
 
-The replay uses 60 development cases and saved dense rankings and sentence selections from the experimental extraction pipeline. It reruns lexical ranking, fusion, evidence checks and scoring. The gates require at least 97.7272% Recall@4, 96.9696% citation fact recall, 10/14 correct refusals, zero false refusals across 44 answerable cases and 60/60 correct routes. Changes to recorded answers or citations also fail. Review per-case changes before replacing the fixture. A passing replay says nothing about fresh model output or holdout performance.
+The historical replay uses 60 development cases and saved dense rankings and sentence selections from the experimental extraction pipeline. It reruns lexical ranking, fusion, evidence checks and scoring. The gates require at least 97.7272% Recall@4, 96.9696% citation fact recall, 10/14 correct refusals, zero false refusals across 44 answerable cases and 60/60 correct routes. Changes to recorded answers or citations also fail. Review per-case changes before replacing the fixture. The release replay also executes the serving graph with fixed model decisions and rewrites disabled. A passing replay says nothing about fresh model output or holdout performance.
 
 ## Check the evaluation dataset
 
@@ -77,7 +87,7 @@ uv run --locked python -m scripts.ingest --path data/sample_kb
 uv run --locked python -c 'from app.rag.vectorstore import get_retriever; print(get_retriever().invoke("How do I connect to the VPN?")[0])'
 ```
 
-The default collection is `company_it_kb_v1` under `data/qdrant`. Each query embeds the question and returns up to `TOP_K` chunks ranked by cosine similarity. This example stops before the LLM.
+The default collection is `company_it_kb_v1` under `data/qdrant`. Each query embeds the question and returns up to `TOP_K` chunks ranked by reciprocal rank fusion on local Qwen, or by dense similarity on Llama. This example stops before the LLM.
 
 The app checks for 384 dimensions, cosine distance, MiniLM model identity and the pinned revision when opening the store. Missing metadata or a mismatch stops the operation. Choose a fresh collection name and re-embed the original documents. Restart the process after changing settings.
 
@@ -85,7 +95,7 @@ The app checks for 384 dimensions, cosine distance, MiniLM model identity and th
 
 Run the same import again after editing a file. The CLI reads supported files directly in the selected directory, skips symlinks and reports missing sources. It parses and splits unchanged files to check the expected IDs, but only embeds missing chunks. The short command `uv run --locked python ingest_sample_kb.py` uses `SAMPLE_KB_DIR`.
 
-- `CHUNK_SIZE=900` and `CHUNK_OVERLAP=120` are character counts. Try `CHUNK_STRATEGY=section` to split Markdown at headings before splitting long sections. Other formats use the recursive splitter.
+- `CHUNK_SIZE=450` and `CHUNK_OVERLAP=120` are character counts. Try `CHUNK_STRATEGY=section` to split Markdown at headings before splitting long sections. Other formats use the recursive splitter.
 - Run with `--dry-run` to preview chunk counts and missing sources without opening the vector store. Add `--prune` to a real import only after checking the list. It removes missing sources managed from that directory in the selected collection. Empty directories are refused for real imports.
 - Keep `MANIFEST_PATH` (default `data/ingestion.db`) with the corresponding vector store. Retry the same import after an interruption. The retriever excludes IDs awaiting cleanup. Use a fresh collection for legacy random-ID data. The manifest cannot identify those old vectors.
 - Use one writer per store. Embedded Qdrant takes an exclusive directory lock. Directory imports and uploads have separate identities. Uploading the same basename updates that uploaded document. Temporary copies are removed, so retain your original files.
@@ -97,7 +107,7 @@ Run the same import again after editing a file. The CLI reads supported files di
 ## Local chat
 
 1. Provision the index and import the sample KB as above. Keep the API on localhost. SQLite stores questions for successful queries.
-2. Install Ollama. Start the server with `OLLAMA_NO_CLOUD=1 ollama serve` if it is stopped. Download the local model once with `ollama pull llama3.2:3b` from another terminal.
+2. Install Ollama. Start the server with `OLLAMA_NO_CLOUD=1 ollama serve` if it is stopped. Download the local model once with `ollama pull qwen3:4b` from another terminal.
 3. Generate a temporary query key in a second terminal. Start one worker because embedded Qdrant locks its database directory. Use the same shell environment for the client example below, or supply the same key to your client through a secret manager.
 
 ```bash
@@ -114,7 +124,7 @@ The local path needs no provider accounts. To run the model tests after caching 
 HF_HUB_OFFLINE=1 TEST_MINILM=1 TEST_OLLAMA=1 uv run --locked --offline pytest -q
 ```
 
-Set `GRADING_ENABLED=false` to skip KB grading or `REWRITE_ENABLED=false` to skip rewrites. Empty results still require recovery or abstention. `MAX_RETRIES` limits rewrites. `LLM_RETRIES` separately limits provider retries. `QUERY_TIMEOUT_SECONDS` bounds how long the caller waits. An in-flight operation can finish in the background. Capacity is limited to four outstanding operations per process.
+Set `GRADING_ENABLED=false` to skip the separate Llama KB grader or optional Qwen verifier. Qwen always selects sentences. Set `REWRITE_ENABLED=false` to skip rewrites. Empty results still require recovery or abstention. `MAX_RETRIES` limits rewrites. `LLM_RETRIES` separately limits provider retries. `QUERY_TIMEOUT_SECONDS` bounds how long the caller waits. An in-flight operation can finish in the background. Capacity is limited to four outstanding operations per process.
 
 Tavily is disabled by default. With `WEB_ENABLED=true` and a Tavily key, only the two approved questions in `app/rag/policy.py` can trigger fixed public search phrases. Vendor calls can incur charges. The upload handler checks file size after multipart parsing, so enforce a request limit at the proxy before deployment.
 
@@ -171,7 +181,7 @@ Run Ollama natively on the Mac and the API in one Linux ARM64 container. The one
 
 Use Docker with Compose and Buildx. On an 8 GB Mac, the tested setup is [Colima](https://github.com/abiosoft/colima) with two CPUs and 2 GiB of VM memory. If needed, install `brew install colima docker docker-compose docker-buildx` and follow the Homebrew plugin instructions from `brew info docker-compose`. Check `docker compose version` and `docker buildx version`. These commands assume the repo root.
 
-Start the host model server in one terminal if it is stopped. Cache `llama3.2:3b` once with `ollama pull llama3.2:3b` if needed.
+Start the host model server in one terminal if it is stopped. Cache `qwen3:4b` once with `ollama pull qwen3:4b` if needed.
 
 ```bash
 OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NUM_PARALLEL=1 OLLAMA_CONTEXT_LENGTH=4096 ollama serve

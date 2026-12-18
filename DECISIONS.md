@@ -153,3 +153,15 @@ Run the Docker job only after the offline gates pass. Use a read-only GitHub tok
 A first-search result with 900-character chunks, an end-to-end candidate with 450-character chunks and a sentence-selection replay answer different questions. Keep the ranking, timing and fixed-evidence comparisons separate. Show paired retrieval changes and both refusal counts so that a high average cannot hide a lost case or a policy that declines every question.
 
 Render the README tables from the committed development aggregates and check the rendered text in the offline suite. A change in cohort size or failed cases requires reviewing the comparison. This adds a maintenance step when the dataset changes. Matching tables establish consistency with the saved reports. Estimating generalization still requires freezing the system and evaluating a separate split.
+
+## 031 — Select source sentences in the local graph
+
+Promote Qwen3 4B on the development gates recorded in the [protocol](evals/PROTOCOL.md). Use hybrid Qdrant retrieval with lexical ranking over visible payloads and a 450-character chunk layout. Keep one bounded structured rewrite and independently graded public fallback. The local scan costs time and memory proportional to collection size. Pinecone remains dense. Llama 3.2 3B remains selectable for the original model-routed graph.
+
+## 032 — Check the requested property before serving an extract
+
+The model chooses numbered sentences. Python checks evidence membership, identifier context, units and a limited set of requested properties. A second model verdict accepted every proposed extract in the pilot, so leave it disabled. Exact checks can reject a valid paraphrase and cannot infer an omitted subject. The [release challenge](evals/RELEASE.md) found that all six ambiguous cases still failed. Require a new study before any claim of safe unattended deployment.
+
+## 033 — Reserve new questions after inspecting the original holdout
+
+Freeze the candidate, then reserve questions about additional sources and keep the previous guides as distractors. Report exact quote coverage separately from an AI-assisted review with answer fingerprints. The public questions are now inspected. Preserve failures in the denominator and use a new split for subsequent tuning cycles.

@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     ollama_base_url: Literal["http://127.0.0.1:11434", "http://host.docker.internal:11434"] = (
         "http://127.0.0.1:11434"
     )
-    ollama_model: str = Field("llama3.2:3b", min_length=1)
+    ollama_model: str = Field("qwen3:4b", min_length=1)
     evidence_checks: bool = True
     verify_selection: bool = False
 
@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     embedding_revision: str = Field(
         "1110a243fdf4706b3f48f1d95db1a4f5529b4d41", pattern=r"^[0-9a-f]{40}$"
     )
-    chunk_size: int = Field(900, gt=0)
+    chunk_size: int = Field(450, gt=0)
     chunk_overlap: int = Field(120, ge=0)
     chunk_strategy: Literal["recursive", "section"] = "recursive"
     top_k: int = Field(4, ge=1, le=50)

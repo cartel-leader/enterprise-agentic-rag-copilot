@@ -1,5 +1,7 @@
 # Controlled experiments on Aurevix v1.0.0
 
+> Historical evaluation. The original holdout was subsequently inspected. See the [new release evaluation](RELEASE.md) for Qwen serving results and the separate challenge. The legacy prediction CLI explicitly uses Llama and 900-character chunks.
+
 The controls are the [development baseline](baseline.json) and the same 60 development cases. Only the 44 questions with labeled facts enter retrieval comparisons. No holdout questions are used for model selection. Production code, the application index and the source labels stay fixed.
 
 ## Reproduce locally

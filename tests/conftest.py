@@ -67,7 +67,8 @@ def ollama_loopback(monkeypatch):
 @pytest.fixture
 def offline_settings(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
-    return Settings(_env_file=None)
+    # Original graph transition tests script Llama route, grade and answer calls.
+    return Settings(_env_file=None, ollama_model="llama3.2:3b", chunk_size=900)
 
 
 @pytest.fixture

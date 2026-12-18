@@ -1,5 +1,7 @@
 # Aurevix IT support evaluation set v1.0.0
 
+> Historical evaluation. The original holdout was subsequently inspected. See the [new release evaluation](RELEASE.md) for Qwen serving results and the separate challenge. The legacy prediction CLI explicitly uses Llama and 900-character chunks.
+
 This English-language dataset contains 100 synthetic cases about a fictional enterprise. It covers the ten Markdown files in [the sample KB](../data/sample_kb). The cases were AI-authored and checked against the source text. Use the set for controlled engineering experiments. It does not estimate performance on real employee traffic.
 
 ## Inspect a development case

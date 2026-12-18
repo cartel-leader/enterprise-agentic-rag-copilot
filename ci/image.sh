@@ -10,6 +10,8 @@ from pathlib import Path
 import torch
 from fastapi.testclient import TestClient
 from app.main import app
+from app.core.config import get_settings
+assert get_settings().extractive and get_settings().chunk_size == 450
 
 assert os.getuid() == 10001
 assert torch.version.cuda is None

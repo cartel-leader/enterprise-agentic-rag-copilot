@@ -95,5 +95,24 @@ def tables():
     return "\n".join(rows)
 
 
+def release_tables():
+    report = json.loads((ROOT / "evals/release.json").read_text())
+    rows = [
+        "| Split | Complete answers (AI review) | All required quotes | Correct refusals | False refusals | Fact Recall@4 | Citation fact recall | p50 / p95 (s) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for split, title in [("dev", "Development"), ("reserved", "New guides")]:
+        run = report[split]
+        n = run["positive"]
+        m = run["negative"]
+        latency = run["latency_ms"]
+        quotes = sum(row["quotes"] or 0 for row in run["answers"].values())
+        rows.append(
+            f"| {title} | {run['review']['complete']}/{n} | {quotes}/{n} | {run['correct_refusals']}/{m} | {run['false_refusals']}/{n} | {run['recall']:.2%} | {run['citation_recall']:.2%} | {latency['p50'] / 1000:.2f} / {latency['p95'] / 1000:.2f} |"
+        )
+    return "\n".join(rows)
+
+
 if __name__ == "__main__":
+    print(release_tables())
     print(tables())

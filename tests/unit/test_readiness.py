@@ -23,7 +23,7 @@ def test_local_probe_checks_model_and_visible_chunks(dependencies):
     assert readiness.check_dependencies(config)
     database.assert_called_once()
     model.assert_called_once_with(
-        "http://127.0.0.1:11434/api/show", json={"model": "llama3.2:3b"}, timeout=2, trust_env=False
+        "http://127.0.0.1:11434/api/show", json={"model": "qwen3:4b"}, timeout=2, trust_env=False
     )
     search.return_value = []
     assert not readiness.check_dependencies(config)

@@ -19,7 +19,7 @@ def no_delay(monkeypatch):
     monkeypatch.setattr(providers, "sleep", Mock())
 
 
-def test_ollama_defaults(offline_settings, monkeypatch):
+def test_llama_alternative(offline_settings, monkeypatch):
     response = Mock()
     response.json.return_value = {
         "message": {"content": '{"route":"kb"}'},
@@ -109,7 +109,7 @@ def test_graph_injects_provider_and_keeps_per_request_usage(offline_settings):
     from app.rag.workflow import build_graph
 
     fake = ScriptedModel(['{"route":"direct"}', "Hi!"] * 2)
-    graph = build_graph(Inference(offline_settings, fake))
+    graph = build_graph(Inference(offline_settings, fake), settings=offline_settings)
     for _ in range(2):
         result = graph.invoke({"question": "hello"})
         assert result["answer"] == "Hi!"

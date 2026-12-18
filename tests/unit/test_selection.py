@@ -23,7 +23,7 @@ def test_non_thinking_qwen(monkeypatch):
     post = Mock()
     post.return_value.json.return_value = {"message": {"content": "ok"}}
     monkeypatch.setattr("httpx.post", post)
-    Ollama(Settings(ollama_model="qwen3:4b")).complete("hello", None)
+    Ollama(Settings()).complete("hello", None)
     body = post.call_args.kwargs["json"]
     assert body["think"] is False and body["options"]["num_ctx"] == 4096
 
@@ -130,3 +130,11 @@ def test_same_code_suffix_and_independent_instruction():
     text, labels = bind_identifier("FN-11", [*items], [1, 4, 5])
     assert text == "FN-11 indicates a jam. Open tray. Log a ticket."
     assert labels == ["E1", "E2"]
+
+
+def test_current_release_defaults():
+    cfg = Settings(_env_file=None)
+    assert cfg.ollama_model == "qwen3:4b" and cfg.extractive
+    assert (cfg.chunk_size, cfg.chunk_overlap, cfg.top_k) == (450, 120, 4)
+    assert cfg.evidence_checks and not cfg.verify_selection
+    assert not Settings(ollama_model="llama3.2:3b").extractive
