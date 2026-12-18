@@ -102,13 +102,34 @@ The router sent every question to the KB, including both greetings. Five refusal
 
 See [reproduction steps and metric definitions](evals/README.md#reproduce-the-development-run) and [aggregate results](evals/baseline.json). The same local model graded its own answers. Treat those estimates as diagnostics.
 
-## Controlled development experiments
+## Development experiments
 
-[Retrieval and graph ablations](evals/EXPERIMENTS.md) compare 11 retrieval settings and isolate routing, grading, rewriting, fallback and verification. At K = 4, hybrid ranking recovered every required fact on 43/44 answerable cases compared with 42/44 for dense retrieval. The smaller-chunk hybrid candidate ran at 3.10 s median latency with 28/44 answers marked correct by the local judge. It made only 2/14 expected refusals. These are development results. The serving defaults remain unchanged.
+Results cover 60 development questions with 44 answerable cases, 14 expected refusals and two greetings. See [retrieval and generation experiments](evals/EXPERIMENTS.md) and the [review protocol](evals/reliability/README.md). The candidate remains experimental.
 
-## Evaluation reliability
+### First search with 900-character chunks
 
-[Stage 10I](evals/reliability/README.md) separates changes to grading from changes to generation. Under a provisional AI review, the saved hybrid candidate scored 22/44 complete and Qwen3 sentence selection with a unit check scored 36/44. The latter refused 10/14 insufficient-evidence questions and none of the answerable questions. All results are development screens. Holdout inference remains separate. Ollama remains the serving default.
+| Ranking | Fact Recall@4 | MRR | All facts | Better / worse vs dense |
+|---|---:|---:|---:|---:|
+| MiniLM | 96.97% | 0.892 | 42/44 | 0 / 0 |
+| BM25 | 93.94% | 0.886 | 41/44 | 2 / 3 |
+| Hybrid RRF | 99.24% | 0.958 | 43/44 | 1 / 0 |
+| Cross-encoder | 95.45% | 0.955 | 41/44 | 2 / 3 |
+
+### End-to-end runs with Llama 3.2 3B
+
+| System | Final fact Recall@4 | Citation fact recall | Correct refusals | False refusals | Model calls | p50 / p95 (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Serving graph baseline | 96.97% | 59.85% | 3/14 | 5/44 | 193 | 6.30 / 8.92 |
+| Simple RAG | 96.97% | 69.70% | 0/14 | 0/44 | 60 | 3.47 / 5.57 |
+| Hybrid candidate (450 chars) | 97.73% | 70.08% | 2/14 | 0/44 | 56 | 3.10 / 4.97 |
+
+### Provisional AI review on fixed candidate rankings
+
+| Answer policy | Complete | Partial | Correct refusals | False refusals | Citation fact recall |
+|---|---:|---:|---:|---:|---:|
+| Llama candidate | 22/44 | 18/44 | 2/14 | 0/44 | 70.08% |
+| Qwen3 4B sentence selection | 36/44 | 5/44 | 7/14 | 0/44 | 96.97% |
+| Selection + unit check | 36/44 | 5/44 | 10/14 | 0/44 | 96.97% |
 
 ## Try retrieval without a provider account
 

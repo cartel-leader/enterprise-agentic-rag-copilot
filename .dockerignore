@@ -17,3 +17,4 @@
 !data/sample_kb/service_runbook.md
 !data/sample_kb/storage_recovery.md
 scripts/validate_dataset.py
+scripts/benchmark_tables.py
