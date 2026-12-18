@@ -111,3 +111,13 @@ The ten guides are intentionally fictional. Error codes with similar digits test
 ## 020 — Reserve topics for a final evaluation
 
 Use 60 development questions and 40 held-out questions backed by disjoint sets of guides. Both runs search the same full corpus. Keep the questions and answers outside deployment and require an explicit opt-in to load holdout cases for inference. Record file checksums so accidental edits break validation. This public split depends on experiment discipline. Its topic mix differs from development, and public search and greeting cases are development checks only. Report these limits alongside future metrics.
+
+## 021 — Save each prediction before evaluating it
+
+Run the application graph sequentially against a temporary local index. Only the question and a trace ID enter the graph. Capture each ranking before a refusal can clear the evidence. Commit each completed case to SQLite so a laptop can resume after interruption. Reject changes to the case list, source fingerprints, model digest and settings on resume. A recorded service failure stays in the run, which prevents selective retries from hiding failures.
+
+## 022 — Measure evidence coverage and answer quality separately
+
+A fact can cross a chunk boundary. Track the union of retrieved source offsets for each required fact and count it once when complete. This lets us compare different splitters against the same labels. It can miss equivalent wording elsewhere in the corpus and cannot show whether the model used the passage correctly.
+
+Run support and reference checks separately after generation. Reusing the same local model fits the laptop and avoids transmitting text, but the model can repeat its own mistakes. Publish judge estimates with sample sizes and inspect suspicious examples before using them for model selection. Keep the raw responses and trace IDs local.

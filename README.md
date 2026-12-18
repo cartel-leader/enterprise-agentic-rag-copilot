@@ -66,7 +66,26 @@ The [Aurevix evaluation set](evals/README.md) contains 60 development and 40 hel
 uv run --locked --offline python -m scripts.validate_dataset --inspect-dev D035
 ```
 
-This validates the data and shows how a development answer combines two sources. It does not measure RAG quality. Index only `data/sample_kb`. Keep evaluation files out of the retriever, model prompts and production image. Reimport the sample KB if your local store still contains only the original handbook and runbook.
+This validates the data and shows how a development answer combines two sources. It does not measure RAG quality. Index only `data/sample_kb`. Keep evaluation labels out of the retriever, answer prompts and production image. Reimport the sample KB if your local store still contains only the original handbook and runbook.
+
+## Development baseline
+
+One sequential run on an 8 GB Apple M2 used local MiniLM, Qdrant, recursive chunks of 900 characters with 120 overlap, and Ollama llama3.2:3b. All 60 development cases completed. No holdout inference or external API calls were made.
+
+| Measure | Result | Eligible cases |
+|---|---:|---:|
+| Final fact Recall@4 / Hit@4 | 96.97% / 97.73% | 44 |
+| Final MRR / context precision | 0.903 / 0.898 | 44 |
+| All required facts retrieved | 42/44 | 44 |
+| Required facts covered by citations, macro average | 59.85% | 44 |
+| Correct refusal when evidence was insufficient | 3/14 | 14 |
+| False refusal when an answer existed | 5/44 | 44 |
+| Initial route / final source correct | 58/60 / 42/60 | 60 |
+| Graph latency p50 / p95 | 6.30 s / 8.92 s | 60 |
+
+The router sent every question to the KB, including both greetings. Five refusals occurred even though the last search contained every required fact. On D046 the model answered “five” to a question about lock duration. The handbook specifies five failed login attempts and gives no duration. These are reasons to inspect evidence grading, refusal behavior and generation before increasing K.
+
+See [reproduction steps and metric definitions](evals/README.md#reproduce-the-development-run) and [aggregate results](evals/baseline.json). The same local model graded its own answers. Treat those estimates as diagnostics pending independent review.
 
 ## Try retrieval without a provider account
 

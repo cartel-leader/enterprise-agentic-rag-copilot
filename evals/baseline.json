@@ -1,0 +1,409 @@
+{
+  "dataset": "1.0.0",
+  "split": "dev",
+  "chunks": 20,
+  "config": {
+    "llm_provider": "ollama",
+    "ollama_model": "llama3.2:3b",
+    "llm_timeout_seconds": 60,
+    "llm_retries": 1,
+    "vector_backend": "qdrant",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "chunk_size": 900,
+    "chunk_overlap": 120,
+    "chunk_strategy": "recursive",
+    "top_k": 4,
+    "grading_enabled": true,
+    "rewrite_enabled": true,
+    "web_enabled": false,
+    "query_timeout_seconds": 120,
+    "max_retries": 1
+  },
+  "model": {
+    "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "ollama": "0.40.22"
+  },
+  "python": "3.11.18",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "hardware": "Apple M2, 8 GB",
+  "ollama_settings": {
+    "context_length": 4096,
+    "parallel": 1,
+    "temperature": 0,
+    "num_predict": 512
+  },
+  "prediction_files_sha256": "3302669563d5c613bbb429fcdc46001e7e3c8298d93a259e45fbfc0cf1c670c4",
+  "scoring_files": {
+    "report.py": "27f59cf8e98328350c4742e687fedb26e8706c8ba4007cbd05b0e8b72f4779da",
+    "metrics.py": "4c69acce818ee7f941ea567977559f74f0a7dd6ecb783ddaaea8e3cc4d405a10",
+    "judge.py": "164883d011c97499a5126652e03afe72caee439d51ce977474800e99311181be"
+  },
+  "judge": "Same model, sentence support and reference checks. Estimates only. See evals/README.md.",
+  "judge_error_counts": {
+    "SentenceCountMismatch": 8
+  },
+  "overall": {
+    "n": 60,
+    "outcomes": {
+      "private_kb": 52,
+      "insufficient_evidence": 8
+    },
+    "failures": {},
+    "rewritten": 10,
+    "rewrite_recall": {
+      "same": 6
+    },
+    "final_evidence_and_outcome": {
+      "complete/private_kb": 37,
+      "complete/insufficient_evidence": 5,
+      "incomplete/private_kb": 2
+    },
+    "metrics": {
+      "abstention_accuracy": {
+        "mean": 0.724138,
+        "n": 58
+      },
+      "answer_correctness": {
+        "mean": 0.5,
+        "n": 44
+      },
+      "answer_relevance": {
+        "mean": 0.75,
+        "n": 52
+      },
+      "citation_fact_recall": {
+        "mean": 0.598485,
+        "n": 44
+      },
+      "citation_precision": {
+        "mean": 0.642045,
+        "n": 44
+      },
+      "correct_abstention": {
+        "mean": 0.214286,
+        "n": 14
+      },
+      "failure": {
+        "mean": 0.0,
+        "n": 60
+      },
+      "faithfulness": {
+        "mean": 0.909091,
+        "n": 44
+      },
+      "false_abstention": {
+        "mean": 0.113636,
+        "n": 44
+      },
+      "final_all_facts": {
+        "mean": 0.954545,
+        "n": 44
+      },
+      "final_context_precision": {
+        "mean": 0.897727,
+        "n": 44
+      },
+      "final_hit": {
+        "mean": 0.977273,
+        "n": 44
+      },
+      "final_recall": {
+        "mean": 0.969697,
+        "n": 44
+      },
+      "final_rr": {
+        "mean": 0.903409,
+        "n": 44
+      },
+      "gold_citation_precision": {
+        "mean": 0.576923,
+        "n": 39
+      },
+      "initial_all_facts": {
+        "mean": 0.954545,
+        "n": 44
+      },
+      "initial_context_precision": {
+        "mean": 0.886364,
+        "n": 44
+      },
+      "initial_hit": {
+        "mean": 0.977273,
+        "n": 44
+      },
+      "initial_recall": {
+        "mean": 0.969697,
+        "n": 44
+      },
+      "initial_rr": {
+        "mean": 0.892045,
+        "n": 44
+      },
+      "outcome_accuracy": {
+        "mean": 0.7,
+        "n": 60
+      },
+      "route_accuracy": {
+        "mean": 0.966667,
+        "n": 60
+      }
+    },
+    "latency_ms": {
+      "p50": 6302.09,
+      "p95": 8924.27
+    },
+    "model_usage": {
+      "attempts": 193,
+      "input_tokens": {
+        "known_sum": 89270,
+        "missing": 0
+      },
+      "output_tokens": {
+        "known_sum": 3034,
+        "missing": 0
+      }
+    },
+    "node_usage": {
+      "generate_from_kb": {
+        "attempts": 52,
+        "input_tokens": {
+          "known_sum": 36299,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 1829,
+          "missing": 0
+        }
+      },
+      "grade_kb": {
+        "attempts": 70,
+        "input_tokens": {
+          "known_sum": 42804,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 648,
+          "missing": 0
+        }
+      },
+      "rewrite_query": {
+        "attempts": 11,
+        "input_tokens": {
+          "known_sum": 1036,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 128,
+          "missing": 0
+        }
+      },
+      "route_question": {
+        "attempts": 60,
+        "input_tokens": {
+          "known_sum": 9131,
+          "missing": 0
+        },
+        "output_tokens": {
+          "known_sum": 429,
+          "missing": 0
+        }
+      }
+    },
+    "attempt_outcomes": {
+      "ok": 193
+    },
+    "judge_usage": {
+      "attempts": 104,
+      "input_tokens": {
+        "known_sum": 53392,
+        "missing": 0
+      },
+      "output_tokens": {
+        "known_sum": 1251,
+        "missing": 0
+      }
+    },
+    "judge_errors": 8,
+    "external_api_cost_usd": 0
+  },
+  "by_kind": {
+    "ambiguous": {
+      "n": 2,
+      "outcomes": {
+        "private_kb": 2
+      },
+      "metrics": {
+        "correct_abstention": {
+          "mean": 0.0,
+          "n": 2
+        },
+        "route_accuracy": {
+          "mean": 1.0,
+          "n": 2
+        }
+      }
+    },
+    "greeting": {
+      "n": 2,
+      "outcomes": {
+        "private_kb": 2
+      },
+      "metrics": {
+        "route_accuracy": {
+          "mean": 0.0,
+          "n": 2
+        }
+      }
+    },
+    "identifier": {
+      "n": 6,
+      "outcomes": {
+        "private_kb": 6
+      },
+      "metrics": {
+        "answer_correctness": {
+          "mean": 0.833333,
+          "n": 6
+        },
+        "citation_fact_recall": {
+          "mean": 0.5,
+          "n": 6
+        },
+        "final_all_facts": {
+          "mean": 1.0,
+          "n": 6
+        },
+        "final_recall": {
+          "mean": 1.0,
+          "n": 6
+        },
+        "route_accuracy": {
+          "mean": 1.0,
+          "n": 6
+        }
+      }
+    },
+    "lookup": {
+      "n": 10,
+      "outcomes": {
+        "private_kb": 7,
+        "insufficient_evidence": 3
+      },
+      "metrics": {
+        "answer_correctness": {
+          "mean": 0.4,
+          "n": 10
+        },
+        "citation_fact_recall": {
+          "mean": 0.4,
+          "n": 10
+        },
+        "final_all_facts": {
+          "mean": 0.9,
+          "n": 10
+        },
+        "final_recall": {
+          "mean": 0.9,
+          "n": 10
+        },
+        "route_accuracy": {
+          "mean": 1.0,
+          "n": 10
+        }
+      }
+    },
+    "multi_document": {
+      "n": 10,
+      "outcomes": {
+        "private_kb": 9,
+        "insufficient_evidence": 1
+      },
+      "metrics": {
+        "answer_correctness": {
+          "mean": 0.6,
+          "n": 10
+        },
+        "citation_fact_recall": {
+          "mean": 0.533333,
+          "n": 10
+        },
+        "final_all_facts": {
+          "mean": 0.9,
+          "n": 10
+        },
+        "final_recall": {
+          "mean": 0.966667,
+          "n": 10
+        },
+        "route_accuracy": {
+          "mean": 1.0,
+          "n": 10
+        }
+      }
+    },
+    "procedure": {
+      "n": 18,
+      "outcomes": {
+        "private_kb": 17,
+        "insufficient_evidence": 1
+      },
+      "metrics": {
+        "answer_correctness": {
+          "mean": 0.388889,
+          "n": 18
+        },
+        "citation_fact_recall": {
+          "mean": 0.777778,
+          "n": 18
+        },
+        "final_all_facts": {
+          "mean": 1.0,
+          "n": 18
+        },
+        "final_recall": {
+          "mean": 1.0,
+          "n": 18
+        },
+        "route_accuracy": {
+          "mean": 1.0,
+          "n": 18
+        }
+      }
+    },
+    "public": {
+      "n": 2,
+      "outcomes": {
+        "insufficient_evidence": 1,
+        "private_kb": 1
+      },
+      "metrics": {
+        "correct_abstention": {
+          "mean": 0.5,
+          "n": 2
+        },
+        "route_accuracy": {
+          "mean": 1.0,
+          "n": 2
+        }
+      }
+    },
+    "unsupported": {
+      "n": 10,
+      "outcomes": {
+        "insufficient_evidence": 2,
+        "private_kb": 8
+      },
+      "metrics": {
+        "correct_abstention": {
+          "mean": 0.2,
+          "n": 10
+        },
+        "route_accuracy": {
+          "mean": 1.0,
+          "n": 10
+        }
+      }
+    }
+  }
+}
