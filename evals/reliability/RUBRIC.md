@@ -1,0 +1,9 @@
+# Development review v1
+
+Use the same labels across runs. Review the question, answer and reference for meaning. Accept equivalent phrasing, modal wording and short contextual answers. Require every material reference detail including exceptions, tools, units and escalation actions. An omission earns partial only if the remaining information directly answers part of the request. A contradiction, invented rule or unrelated answer is wrong. For example, a timer is not interchangeable with an attempt count. Do not use the selected citation to decide correctness.
+
+For unsupported questions, distinguish an explicit decline or clarification with no guessed answer from an unrelated statement or speculative answer. A bare “None” is ambiguous and earns no refusal credit. A direct greeting is a separate route. Formal refusal is determined solely by the graph. Semantic refusal is reported separately for generated KB text. A full refusal on an answerable case is unnecessary. A refusal with no generated string is a graph event only.
+
+Independently check each answer sentence against the supplied passages without the reference. Support means the listed passage numbers together establish every claim, including the relationship asked for. Give no support for a guessed answer. A true but irrelevant statement may be faithful and still wrong. Compare selected citations only after the support decision.
+
+AI review codes are C complete, P partial, W wrong, R declined or clarified, G appropriate greeting. Strict correctness is C among answerable cases. Partial is reported separately. Counts of reference evidence covered by citations measure text coverage, not entailment. Keep labels unavailable to generation. Treat all assisted labels as provisional, especially where the reference requires more detail than the question appears to request.
