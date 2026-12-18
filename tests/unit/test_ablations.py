@@ -141,3 +141,40 @@ def test_verifier_schema_rejects_extra_and_coerced_fields():
     for data in ({"s1": "yes"}, {"s1": True, "s2": False}, {}):
         with pytest.raises(ValidationError):
             schema.model_validate(data)
+
+
+def test_grade_off_reuses_identical_accepted_generation():
+    row = dict(
+        prediction(),
+        route="kb",
+        nodes=["route_question", "grade_kb", "generate_from_kb"],
+        calls=[{"node": "route_question"}, {"node": "grade_kb"}, {"node": "generate_from_kb"}],
+    )
+    result = ablate.no_grade(row, dict(prediction(), answer="Different sample"))
+    assert result["answer"] == row["answer"]
+    assert [c["node"] for c in result["calls"]] == ["route_question", "generate_from_kb"]
+    assert "grade_kb" not in result["nodes"]
+    assert ablate.no_rewrite(row) is row
+
+
+def test_reference_grading_only_for_novel_eligible_answers():
+    from evals.judge import AnswerGrade
+
+    case = SimpleNamespace(id="x", evidence=["a"], question="Q", reference="A")
+    llm = Mock()
+    llm.invoke.return_value = AnswerGrade(relevant=True, correct=False), []
+    cache = {}
+    for _ in range(2):
+        assert ablate.quality(case, prediction(), cache, llm) == 0
+    assert ablate.quality(case, guard.refuse(prediction()), cache, llm) == 0
+    assert ablate.quality(case, dict(prediction(), error="timeout"), cache, llm) is None
+    assert ablate.quality(SimpleNamespace(evidence=[]), prediction(), cache, llm) is None
+    llm.invoke.assert_called_once()
+
+
+def test_paired_comparison_aligns_by_id_and_excludes_missing():
+    from evals.summary import paired
+
+    first = {"a": 0, "b": 1, "c": None, "d": 1, "e": 1}
+    other = {"d": 1, "b": 0, "c": 1, "a": 1, "e": None}
+    assert paired(first, other) == {"better": 1, "worse": 1, "same": 1}

@@ -167,3 +167,22 @@ def test_judge_cannot_invent_answer_sentences():
     grade = judge.grade(load_cases()[0], row, docs, llm)
     assert grade["scores"]["faithfulness"] == 0.5
     assert [c["claim"] for c in grade["claims"]] == ["14 characters.", "Extra claim."]
+
+
+def test_fixture_only_runs_after_weak_allowlisted_branch(offline_settings, monkeypatch):
+    from types import SimpleNamespace
+
+    from evals.ablate import web_probe
+
+    cases = load_cases()
+    weak = dict(source="insufficient_evidence", searches=[[{"id": "a", "score": 0.8}]])
+    baseline = {c.id: weak for c in cases}
+    baseline[cases[-1].id] = {"source": "private_kb"}
+    model = ScriptedModel([GOOD, ANSWER])
+    monkeypatch.setattr(providers, "Ollama", lambda _: model)
+    result = web_probe(
+        offline_settings, cases, baseline, {"a": SimpleNamespace(page_content="private")}
+    )
+    assert result == {"eligible": 2, "requests": 1, "outcomes": {"D059": "web_search"}}
+    assert model.complete.call_count == 2
+    assert all("private" not in args.args[0] for args in model.complete.call_args_list)

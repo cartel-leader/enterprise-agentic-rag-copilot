@@ -87,6 +87,10 @@ The router sent every question to the KB, including both greetings. Five refusal
 
 See [reproduction steps and metric definitions](evals/README.md#reproduce-the-development-run) and [aggregate results](evals/baseline.json). The same local model graded its own answers. Treat those estimates as diagnostics pending independent review.
 
+## Controlled development experiments
+
+[Retrieval and graph ablations](evals/EXPERIMENTS.md) compare 11 retrieval settings and isolate routing, grading, rewriting, fallback and verification. At K = 4, hybrid ranking recovered every required fact on 43/44 answerable cases compared with 42/44 for dense retrieval. The smaller-chunk hybrid candidate ran at 3.10 s median latency with 28/44 answers marked correct by the local judge. It made only 2/14 expected refusals. These are development results. The serving defaults remain unchanged.
+
 ## Try retrieval without a provider account
 
 Use the repository root. Stop the app before opening its local database from another process. The dry run prints the target without touching storage. Provisioning downloads the pinned model if needed and creates an empty collection or validates the existing one.

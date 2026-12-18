@@ -121,3 +121,15 @@ Run the application graph sequentially against a temporary local index. Only the
 A fact can cross a chunk boundary. Track the union of retrieved source offsets for each required fact and count it once when complete. This lets us compare different splitters against the same labels. It can miss equivalent wording elsewhere in the corpus and cannot show whether the model used the passage correctly.
 
 Run support and reference checks separately after generation. Reusing the same local model fits the laptop and avoids transmitting text, but the model can repeat its own mistakes. Publish judge estimates with sample sizes and inspect suspicious examples before using them for model selection. Keep the raw responses and trace IDs local.
+
+## 023 — Compare ranked evidence before changing the answer graph
+
+Run each retrieval variant over isolated indexes and score the same versioned facts. Check dense rankings against the actual Qdrant control. Compare the first search across systems so a later rewrite cannot change the comparison. Separate per-case gains and losses from average recall. Reranking moved useful evidence earlier on average while losing complete evidence on three cases. The additional CPU cost and missed facts argue against enabling it by default.
+
+## 024 — Reuse shared decisions and identify simulated branches
+
+When the first KB grade is weak, removing rewriting with web disabled forces a refusal. Replay that edge with the recorded prefix. Isolate grading by keeping rewriting off in both branches. Reuse generation for unchanged prompts and run the plain generator for previously rejected evidence. Logical model calls can be counted for a replayed path. Use independently timed runs for end-to-end latency. A synthetic web fixture tests the allowed branch without sending user content to an external service.
+
+## 025 — Require useful answers alongside correct refusals
+
+Check both how often unsupported questions are refused and how often answerable questions are blocked. The strict local verifier refused every unsupported case and 42 of 44 answerable cases. A bounded deletion pass did not restore enough useful answers. Keep these experiments outside the serving graph. The same small model also judged its own responses, so inspect disagreements before treating a difference as a gain.
